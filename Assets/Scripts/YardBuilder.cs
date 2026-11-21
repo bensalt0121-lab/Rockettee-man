@@ -6,12 +6,14 @@
  *              tiles: the top row uses the tiles you painted on top (sand tile 1 and 2), the
  *              rows below use the deeper tiles (deep sand 1 and 2), mixed the same way you
  *              mixed them. Anything floating above the ground is removed. Then it places the
- *              shop (left), launch pad (middle), your cacti (right, twice as big), the starter
- *              parts and a few desert decorations.
+ *              shop (right next to the launch pad), the launch pad (middle), your cacti
+ *              (right, twice as big), the starter parts and a few desert decorations.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.2
+ * VERSION: 1.3
  * VERSION 1.1: Smaller flat yard (no floating platforms), bigger cacti and decorations.
  * VERSION 1.2: Stages: Moon and Mars ground tiles, no cacti off Earth, decorations per stage.
+ * VERSION 1.3: The shop is right next to the launch pad (no more long walk), the player starts
+ *              between them, the shop stands exactly on the ground.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -26,8 +28,8 @@ public static class YardBuilder
     public const int DeepRows = 4;
 
     // Where things go (world x)
-    public const float ShopX = -12.5f;
-    public const float PlayerX = -8f;
+    public const float ShopX = -4.6f;
+    public const float PlayerX = -2.4f;
     public const float PadX = 2.5f;
 
     // Your cacti go on the right, this much bigger
@@ -36,11 +38,11 @@ public static class YardBuilder
 
     public static readonly (string id, PartType type, float x)[] StarterParts =
     {
-        ("starter_crate_1", PartType.Crate, -6.5f),
-        ("starter_seat", PartType.Seat, -4.5f),
-        ("starter_cola_1", PartType.Cola, -2.5f),
-        ("starter_cola_2", PartType.Cola, 6.3f),
-        ("starter_crate_2", PartType.Crate, 7.8f),
+        ("starter_crate_1", PartType.Crate, -12.6f),
+        ("starter_seat", PartType.Seat, -11.1f),
+        ("starter_cola_1", PartType.Cola, -9.6f),
+        ("starter_cola_2", PartType.Cola, 6.4f),
+        ("starter_crate_2", PartType.Crate, 7.9f),
     };
 
     public const string DecorationsName = "Yard Decorations";
@@ -211,7 +213,10 @@ public static class YardBuilder
     {
         ShopStand shop = Object.FindAnyObjectByType<ShopStand>();
         if (shop != null)
+        {
             OnGround(shop.transform, Clamp(ShopX, left, right), 0f);
+            shop.FixSize();
+        }
 
         LaunchPad pad = Object.FindAnyObjectByType<LaunchPad>();
         if (pad != null)

@@ -1,22 +1,25 @@
 /*********************************************************************************************
  * COMPONENT OF: Rocketee Game (added by the game)
- * REQUIRED DEPENDENCIES: RocketeeGame, CameraRig, Stages, sprites (bg_mountains, bg_dunes,
- *                        bg_moon_hills, bg_mars_hills, sun, moon, mars, sun_big, earth,
- *                        planet_1, planet_2, bird_1, bird_2, balloon, plane, satellite, ufo,
- *                        tumbleweed) - anything missing is just left out
+ * REQUIRED DEPENDENCIES: RocketeeGame, CameraRig, Stages, sprites (bg_far_*, bg_mountains,
+ *                        bg_*_hills, bg_*dunes, sun, sun_glow, moon, mars, sun_big, earth,
+ *                        planet_1, planet_2, bird_1, bird_2, feather, balloon, plane,
+ *                        satellite, ufo, tumbleweed), sound "bird" - anything missing is left out
  * DESCRIPTION: Makes the view more interesting, different for every stage:
  *              - a sky that changes color as you climb (desert blue on Earth, black on the
  *                Moon, dusty orange on Mars, glowing near the Sun)
- *              - hills (and dunes on Earth) behind the yard that move slower than the camera
- *                (parallax), plus ground that goes on far past the yard
+ *              - three background layers (far mountains, hills, dunes) that move slower than
+ *                the camera (parallax), plus ground that goes on far past the yard
  *              - the sun, the goal (Moon, Mars or Sun) in the sky that grows as you get closer,
  *                Earth seen from the Moon, planets and twinkling stars in space
  *              - things to fly past: birds, balloons and planes on Earth, satellites and a UFO
  *                higher up, tumbleweeds rolling through the desert yard
- *              Only for looks: none of it can be hit.
+ *              Birds can be bumped by the rocket: they tumble away in a puff of feathers (no
+ *              damage and no slow down). Everything else is only for looks.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.1
+ * VERSION: 1.2
  * VERSION 1.1: Stages (Moon and Mars look), far ground.
+ * VERSION 1.2: Far mountain layer and dunes in every stage, glowing sun, birds you can hit
+ *              (more of them, some fly right in your way).
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -26,6 +29,7 @@ using UnityEngine;
 public class Scenery : MonoBehaviour
 {
     [Header("Parallax (1 = moves with the camera, 0 = stays still)")]
+    public float farFollow = 0.94f;
     public float hillsFollow = 0.85f;
     public float dunesFollow = 0.6f;
 
@@ -46,7 +50,7 @@ public class Scenery : MonoBehaviour
 
     static readonly CritterKind[] Kinds =
     {
-        new CritterKind { name = "Bird", spriteA = "bird_1", spriteB = "bird_2", low = 0.003f, high = 0.07f, max = 3, slowest = 2f, fastest = 3.5f, size = new Vector2(0.5f, 0.5f), earthOnly = true },
+        new CritterKind { name = "Bird", spriteA = "bird_1", spriteB = "bird_2", low = 0.003f, high = 0.12f, max = 6, slowest = 2f, fastest = 3.5f, size = new Vector2(0.6f, 0.6f), earthOnly = true },
         new CritterKind { name = "Balloon", spriteA = "balloon", low = 0.025f, high = 0.14f, max = 2, slowest = 0.3f, fastest = 0.8f, size = new Vector2(1f, 1.5f), earthOnly = true },
         new CritterKind { name = "Plane", spriteA = "plane", low = 0.07f, high = 0.23f, max = 1, slowest = 5f, fastest = 7f, size = new Vector2(1.5f, 0.75f), earthOnly = true },
         new CritterKind { name = "Satellite", spriteA = "satellite", low = 0.35f, high = 0.76f, max = 2, slowest = 0.4f, fastest = 1f, size = Vector2.one },
@@ -62,6 +66,9 @@ public class Scenery : MonoBehaviour
         public float speed;
         public float baseY;
         public float phase;
+        // Bumped by the rocket: tumbles away
+        public bool bumped;
+        public Vector2 velocity;
     }
 
     private RocketeeGame game;
@@ -81,6 +88,7 @@ public class Scenery : MonoBehaviour
     private SpriteRenderer skyPlanet;
     private readonly List<(SpriteRenderer look, Vector2 spot)> planets = new List<(SpriteRenderer, Vector2)>();
 
+    private SpriteRenderer farHills;
     private SpriteRenderer hills;
     private SpriteRenderer dunes;
 
@@ -88,6 +96,9 @@ public class Scenery : MonoBehaviour
     private Transform critterHolder;
     private Sprite tumbleweedSprite;
     private float tumbleweedTimer = 4f;
+    private float flockTimer = 0.5f;
+    private Vector2 lastRocketCenter;
+    private bool hadRocket;
 
     void Start()
     {
@@ -190,11 +201,16 @@ public class Scenery : MonoBehaviour
 
     void MakeSunGoalAndPlanets()
     {
-        // The small sun in the corner (not in the stage that flies to the Sun itself)
+        // The small sun in the corner (not in the stage that flies to the Sun itself), glowing
         if (SpriteLib.Has("sun") && stage.goalSprite != "sun_big")
+        {
             sun = SpriteLib.Show(camTransform, "Sun", SpriteLib.Get("sun", Color.yellow, 48, 48), Vector2.one * 1.6f, -85);
+            AddGlow(sun.transform, 2.4f, -86);
+        }
 
         skyGoal = SpriteLib.Show(camTransform, "Sky Goal", SpriteLib.Get(stage.goalSprite, new Color(0.8f, 0.8f, 0.78f), 256, 256), Vector2.one, -82);
+        if (stage.heat)
+            AddGlow(skyGoal.transform, 1.9f, -83);
 
         // Earth seen from the Moon
         if (stage.skyPlanet != null && SpriteLib.Has(stage.skyPlanet))
@@ -204,6 +220,18 @@ public class Scenery : MonoBehaviour
             planets.Add((SpriteLib.Show(camTransform, "Planet", SpriteLib.Get("planet_1", Color.gray, 64, 64), Vector2.one * 2.6f, -80), new Vector2(0.45f, 0.25f)));
         if (SpriteLib.Has("planet_2"))
             planets.Add((SpriteLib.Show(camTransform, "Planet", SpriteLib.Get("planet_2", Color.gray, 48, 48), Vector2.one * 1.6f, -80), new Vector2(-0.55f, -0.15f)));
+    }
+
+    // A soft glow behind a sun. It is a child of the sun, so it is sized in the sun's own
+    // units (times = how many times bigger than the sun).
+    static void AddGlow(Transform sunTransform, float times, int order)
+    {
+        if (!SpriteLib.Has("sun_glow"))
+            return;
+        SpriteRenderer sunRenderer = sunTransform.GetComponent<SpriteRenderer>();
+        Vector2 sunSize = sunRenderer != null && sunRenderer.sprite != null ? (Vector2)sunRenderer.sprite.bounds.size : Vector2.one;
+        SpriteRenderer glow = SpriteLib.Show(sunTransform, "Glow", SpriteLib.Get("sun_glow", Color.yellow, 128, 128), sunSize * times, order);
+        glow.transform.localPosition = new Vector3(0f, 0f, 0.5f);
     }
 
     void UpdateSpace(float height)
@@ -249,11 +277,11 @@ public class Scenery : MonoBehaviour
 
     void MakeHills()
     {
-        hills = MakeTiledLayer(stage.hills, "Far Hills", -48);
+        farHills = MakeTiledLayer(stage.farHills, "Far Mountains", -49);
+        hills = MakeTiledLayer(stage.hills, "Hills", -48);
         if (hills != null)
             hills.color = stage.hillsTint;
-        if (stage.dunes)
-            dunes = MakeTiledLayer("bg_dunes", "Dunes", -46);
+        dunes = MakeTiledLayer(stage.dunes, "Dunes", -46);
     }
 
     SpriteRenderer MakeTiledLayer(string spriteName, string objectName, int order)
@@ -293,6 +321,7 @@ public class Scenery : MonoBehaviour
     void UpdateHills()
     {
         float rise = camTransform.position.y - startCameraY;
+        PlaceLayer(farHills, farFollow, game.GroundY + 1.6f + rise * 0.96f);
         PlaceLayer(hills, hillsFollow, game.GroundY + 0.3f + rise * 0.92f);
         PlaceLayer(dunes, dunesFollow, game.GroundY - 1.2f + rise * 0.8f);
     }
@@ -334,6 +363,31 @@ public class Scenery : MonoBehaviour
             Spawn(kind, Random.value < 0.5f ? -1f : 1f, camX, halfW, Random.Range(low, high));
         }
 
+        // Where the rocket is now and where it was last frame (to find birds it flew through,
+        // even when it is very fast)
+        Rocket rocket = game.Rocket;
+        bool flying = rocket != null && rocket.Flying && !rocket.Crashed && game.State == GameState.Flight;
+        Vector2 rocketNow = flying ? rocket.Center : Vector2.zero;
+        if (!hadRocket)
+            lastRocketCenter = rocketNow;
+
+        // Small flocks of birds right in the rocket's way while it climbs through them
+        CritterKind birdKind = Kinds[0];
+        if (flying && stage.earthCritters && SpriteLib.Has(birdKind.spriteA) && rocket.Height < birdKind.high * goal && rocket.Body.linearVelocity.y > 3f)
+        {
+            flockTimer -= Time.deltaTime;
+            if (flockTimer <= 0f && Count(birdKind) < birdKind.max + 6)
+            {
+                flockTimer = Random.Range(0.5f, 1.1f);
+                float direction = Random.value < 0.5f ? -1f : 1f;
+                float y = rocketNow.y + Random.Range(10f, 16f) + rocket.Body.linearVelocity.y * 0.3f;
+                float x = rocketNow.x + Random.Range(-2.5f, 2.5f);
+                int count = Random.Range(2, 5);
+                for (int i = 0; i < count; i++)
+                    Spawn(birdKind, direction, camX, halfW, y + Random.Range(-0.6f, 0.6f), null, x + i * 0.9f * direction);
+            }
+        }
+
         // A tumbleweed rolls through the desert yard now and then
         tumbleweedTimer -= Time.deltaTime;
         if (tumbleweedTimer <= 0f)
@@ -350,6 +404,28 @@ public class Scenery : MonoBehaviour
         {
             Critter critter = critters[i];
             Transform t = critter.look.transform;
+
+            // A bumped bird tumbles away and falls
+            if (critter.bumped)
+            {
+                critter.velocity += Vector2.down * 9f * Time.deltaTime;
+                t.position += (Vector3)(critter.velocity * Time.deltaTime);
+                t.Rotate(0f, 0f, 540f * Time.deltaTime);
+                if (Mathf.Abs(t.position.x - camX) > halfW + 8f || Mathf.Abs(t.position.y - camY) > halfH * 3f)
+                {
+                    Destroy(t.gameObject);
+                    critters.RemoveAt(i);
+                }
+                continue;
+            }
+
+            if (flying && critter.kind == birdKind && rocket != null
+                && DistanceToSegment(t.position, lastRocketCenter, rocketNow) < rocket.Radius + 0.4f)
+            {
+                Bump(critter, rocket);
+                continue;
+            }
+
             Vector3 position = t.position + Vector3.right * critter.speed * Time.deltaTime;
             critter.phase += Time.deltaTime;
 
@@ -381,6 +457,34 @@ public class Scenery : MonoBehaviour
                 critters.RemoveAt(i);
             }
         }
+
+        lastRocketCenter = rocketNow;
+        hadRocket = flying;
+    }
+
+    // The rocket hit a bird: it squawks and tumbles away in a puff of feathers.
+    // No damage to the rocket and no slow down.
+    void Bump(Critter critter, Rocket rocket)
+    {
+        Vector2 position = critter.look.transform.position;
+        Vector2 away = position - rocket.Center;
+        if (away.sqrMagnitude < 0.01f)
+            away = Vector2.right;
+        critter.bumped = true;
+        critter.velocity = rocket.Body.linearVelocity * 0.35f + away.normalized * 7f + Vector2.up * 3f;
+        critter.look.sprite = critter.a;
+        game.Effects.Feathers(position, rocket.Body.linearVelocity * 0.25f, 8);
+        Sfx.Play(Sfx.Get("bird") != null ? "bird" : "pickup", 0.8f);
+    }
+
+    static float DistanceToSegment(Vector2 point, Vector2 a, Vector2 b)
+    {
+        Vector2 line = b - a;
+        float lengthSquared = line.sqrMagnitude;
+        if (lengthSquared < 0.0001f)
+            return Vector2.Distance(point, a);
+        float t = Mathf.Clamp01(Vector2.Dot(point - a, line) / lengthSquared);
+        return Vector2.Distance(point, a + line * t);
     }
 
     int Count(CritterKind kind)
@@ -395,13 +499,15 @@ public class Scenery : MonoBehaviour
     }
 
     // Starts just outside the left or right edge of the screen and moves across
-    Critter Spawn(CritterKind kind, float direction, float camX, float halfW, float y, Sprite spriteOverride = null)
+    // (or at startX if it is given)
+    Critter Spawn(CritterKind kind, float direction, float camX, float halfW, float y, Sprite spriteOverride = null, float? startAt = null)
     {
         Sprite a = spriteOverride != null ? spriteOverride : SpriteLib.Get(kind.spriteA, Color.gray);
         Sprite b = kind.spriteB != null && SpriteLib.Has(kind.spriteB) ? SpriteLib.Get(kind.spriteB, Color.gray) : null;
 
-        SpriteRenderer look = SpriteLib.Show(critterHolder, kind.name, a, kind.size, -40);
-        float startX = camX - direction * (halfW + 2f);
+        // Birds fly in the same layer as the rocket (just behind it), the rest far behind
+        SpriteRenderer look = SpriteLib.Show(critterHolder, kind.name, a, kind.size, kind.name == "Bird" ? 4 : -40);
+        float startX = startAt ?? camX - direction * (halfW + 2f);
         look.transform.position = new Vector3(startX, y, 0f);
         // The pictures face right; flip the ones going left
         look.flipX = direction < 0f;

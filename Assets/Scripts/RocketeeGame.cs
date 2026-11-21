@@ -12,9 +12,12 @@
  *              Esc pauses. F12 twice in the yard deletes all progress (for testing).
  *              Dev mode (password in the menu settings): F10 opens the dev tools.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.2
+ * VERSION: 1.3
  * VERSION 1.1: Height milestones, quick buttons after a flight.
  * VERSION 1.2: Three stages, more upgrades, dev tools.
+ * VERSION 1.3: Meteor settings (crushing small meteors, slow down), the launch pad throws the
+ *              rocket up, the yard is arranged every start (shop next to the pad), Tab opens
+ *              the shop, more money on the Moon and Mars stages.
  *********************************************************************************************/
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,6 +34,23 @@ public class RocketeeGame : MonoBehaviour
     public float moneyPerMeter = 1f;
     public int recordBonus = 20;
     public int goalBonus = 500;
+
+    [Header("Meteors")]
+    // A small meteor hit faster than this (meters per second) gets crushed: no slow down...
+    public float crushSpeed = 30f;
+    // ...but the part it hits loses this many hits
+    public int crushDamage = 2;
+    // A normal meteor hit slows the rocket down by this much (0.08 = 8%, big ones a bit more)
+    public float hitSlowdown = 0.08f;
+
+    [Header("Launch pad")]
+    // The pad throws the rocket up this fast (meters per second) when you take off
+    public float padKick = 8f;
+
+    [Header("Yard")]
+    // Moves the shop, launch pad, starter parts and player to their spots every time the game
+    // starts. Turn it off if you want to place them by hand in the scene.
+    public bool arrangeYard = true;
 
     // One-time bonus the first time you pass these parts of the way to the goal (times the stage number)
     public static readonly (float part, int bonus)[] Milestones = { (0.1f, 30), (0.25f, 60), (0.5f, 100), (0.75f, 150) };
@@ -121,6 +141,13 @@ public class RocketeeGame : MonoBehaviour
         if (keyboard.f10Key.wasPressedThisFrame && Settings.DevMode && (State == GameState.Yard || State == GameState.Flight))
             UI.ToggleDevPanel();
 
+        // Tab opens the shop from anywhere in the yard
+        if (State == GameState.Yard && keyboard.tabKey.wasPressedThisFrame && !JustChanged)
+        {
+            OpenShop();
+            return;
+        }
+
         if (State != GameState.Yard || !keyboard.f12Key.wasPressedThisFrame)
             return;
 
@@ -173,9 +200,13 @@ public class RocketeeGame : MonoBehaviour
         if (Player == null)
             Player = YardPlayer.Create(Mathf.Clamp(YardBuilder.PlayerX, left + 1f, right - 1f));
 
-        // The yard just changed: move everything to its spot
-        if (changed)
+        // Moves everything to its spot (the shop right next to the launch pad)
+        if (changed || arrangeYard)
             YardBuilder.PlaceYardObjects(left, right);
+
+        // The player walks in front of the launch pad instead of bumping into it or getting
+        // stuck under it
+        Pad.IgnorePlayer(Player);
 
         // Moon or Mars ground, decorations of this stage
         YardBuilder.ApplyStage(Data.Stage, left, right);
@@ -302,11 +333,12 @@ public class RocketeeGame : MonoBehaviour
         }
 
         Player.SitDown();
-        Rocket.Launch(Data);
+        Rocket.Launch(Data, padKick);
+        Pad.Launch();
         Flight.Begin();
         SetState(GameState.Flight);
         Sfx.Play("launch");
-        UI.Say("Hold SPACE to spray the cola!", 3f);
+        UI.Say(Data.MentosPerFlight > 0 ? "Hold SPACE to spray! SHIFT = Mentos boost" : "Hold SPACE to spray the cola!", 3f);
     }
 
     public void EndFlight(float height, int coinMoney, int coinCount, bool crashed)
@@ -329,10 +361,10 @@ public class RocketeeGame : MonoBehaviour
         Sfx.Play("buy");
     }
 
-    // Money for the height you reached (the Sponsor Deal upgrade adds more)
+    // Money for the height you reached (the Sponsor Deal upgrade and the Moon and Mars stages add more)
     int MeterMoney(float height)
     {
-        return Mathf.FloorToInt(height * moneyPerMeter * Data.MoneyPerMeterMultiplier);
+        return Mathf.FloorToInt(height * moneyPerMeter * Data.MoneyPerMeterMultiplier * Data.StageMoney);
     }
 
     int PayMilestones(float height, out string text)
@@ -517,7 +549,15 @@ public class RocketeeGame : MonoBehaviour
     public void DevGiveParts()
     {
         for (int i = 0; i < Data.owned.Length; i++)
-            Data.owned[i] += i == (int)PartType.Seat ? (Data.owned[i] == 0 ? 1 : 0) : 10;
+        {
+            PartInfo info = PartCatalog.Parts[i];
+            if (info.retired)
+                continue;
+            if (info.onlyOne)
+                Data.owned[i] = Mathf.Max(Data.owned[i], 1);
+            else
+                Data.owned[i] += info.IsBig ? 3 : 10;
+        }
         Data.Save();
         UI.Say("DEV: +10 of every part", 1.5f);
         if (State == GameState.Build)

@@ -8,13 +8,16 @@
  *                launch pad, the starter parts and the player, as real objects you can see
  *                and move. Menu scene: the Main Menu. Also fixes the sprite import and the
  *                build scene list, then saves both scenes. Safe to run again: it only adds
- *                what is missing, so things you moved stay where you put them.
+ *                what is missing, and moves the shop, pad, parts and player to their spots
+ *                (the shop right next to the launch pad).
  *              - Add Yard Objects To Scene: the same yard objects, only in the open scene.
- *              - Fix Pixel Art Import: makes all pictures in Resources/Sprites sharp again.
+ *              - Fix Pixel Art Import: makes all pictures in Resources/Sprites and
+ *                Resources/UI sharp again (and the UI pictures stretchy).
  *              - Reset Saved Progress: deletes money, parts and best height.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.1
+ * VERSION: 1.2
  * VERSION 1.1: Added Build Everything.
+ * VERSION 1.2: Always moves the yard objects to their spots, fixes the UI pictures too.
  *********************************************************************************************/
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -61,10 +64,9 @@ public static class RocketeeMenu
 
         int playAdded = AddYardObjects(true);
 
-        // The yard changed: move the shop, pad, cacti, parts and player to their spots
+        // Moves the shop, pad, cacti, parts and player to their spots
         YardGround.Span(out float left, out float right);
-        if (tiles > 0)
-            YardBuilder.PlaceYardObjects(left, right);
+        YardBuilder.PlaceYardObjects(left, right);
 
         ShopStand shop = Object.FindAnyObjectByType<ShopStand>();
         if (shop != null)
@@ -148,10 +150,19 @@ public static class RocketeeMenu
     [MenuItem("Tools/Rocketee Man/Fix Pixel Art Import", false, 40)]
     static void FixPixelArt()
     {
-        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { RocketeeSpriteImport.SpriteFolder.TrimEnd('/') });
-        foreach (string guid in guids)
-            AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
-        Debug.Log("[Rocketee Man] Re-imported " + guids.Length + " sprites as sharp pixel art.");
+        int count = 0;
+        foreach (string folder in new[] { RocketeeSpriteImport.SpriteFolder, RocketeeSpriteImport.UIFolder })
+        {
+            string path = folder.TrimEnd('/');
+            if (!AssetDatabase.IsValidFolder(path))
+                continue;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D t:Font", new[] { path }))
+            {
+                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+                count++;
+            }
+        }
+        Debug.Log("[Rocketee Man] Re-imported " + count + " pictures and fonts as sharp pixel art.");
     }
 
     [MenuItem("Tools/Rocketee Man/Reset Saved Progress", false, 41)]

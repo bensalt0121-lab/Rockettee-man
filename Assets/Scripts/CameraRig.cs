@@ -6,18 +6,24 @@
  *              the rocket goes, the more it zooms out (feels fast and you see meteors coming).
  *              CameraRig.Shake() shakes the screen for hits, launches and crashes.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.1
+ * VERSION: 1.2
  * VERSION 1.1: Zooms out with speed, screen shake.
+ * VERSION 1.2: Sees much more in flight (zoomed out more, and looks ahead of a fast rocket),
+ *              so you can see the meteors coming.
  *********************************************************************************************/
 using UnityEngine;
 
 public class CameraRig : MonoBehaviour
 {
     public float yardSize = 5f;
-    public float flightSize = 7.5f;
+    public float flightSize = 11f;
     // Extra zoom out per meter per second of rocket speed, and the most it zooms out
-    public float speedZoom = 0.07f;
-    public float maxSpeedZoom = 4f;
+    public float speedZoom = 0.06f;
+    public float maxSpeedZoom = 6f;
+    // How far ahead of the rocket it looks: a bit always, more the faster you climb
+    public float lookAhead = 4f;
+    public float speedLookAhead = 0.06f;
+    public float maxSpeedLookAhead = 6f;
     // How high above the ground the camera looks in the yard
     public float yardHeight = 3.2f;
     public float smoothTime = 0.15f;
@@ -90,8 +96,10 @@ public class CameraRig : MonoBehaviour
             case GameState.Won:
                 if (game.Rocket != null)
                 {
-                    target = (Vector2)game.Rocket.transform.position + Vector2.up * 2.5f;
-                    size = flightSize + Mathf.Min(maxSpeedZoom, game.Rocket.Body.linearVelocity.magnitude * speedZoom);
+                    Vector2 velocity = game.Rocket.Body.linearVelocity;
+                    float ahead = lookAhead + Mathf.Clamp(velocity.y * speedLookAhead, 0f, maxSpeedLookAhead);
+                    target = (Vector2)game.Rocket.transform.position + Vector2.up * ahead;
+                    size = flightSize + Mathf.Min(maxSpeedZoom, velocity.magnitude * speedZoom);
                 }
                 else
                 {

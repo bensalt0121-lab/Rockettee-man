@@ -43,7 +43,29 @@ Drawn for this project (made with code, no outside source). Free to use:
                       mars_rock.png, mars_crystal.png
     Ground tiles:     moon_top.png, moon_deep.png, mars_top.png, mars_deep.png - re-coloured copies of
                       this game's own "sand tile 1.png" / "deep sand.png" (same pixel layout, new colours)
+    Big parts:        giant_tank.png (1x3 cells), cola_mega.png (3x2), wing_big.png (2x2), nose_big.png (3x2)
+    More parts:       nitro_engine.png, nitro_tank.png, battery.png, oxygen_tank.png
+    Shop icons:       radar.png, zapper.png
+    Particles:        foam.png, feather.png, spark.png
+    Sun (redrawn):    sun_big.png, sun.png (new round versions), sun_glow.png (soft halo, the only
+                      sprite with see-through steps in its alpha)
+    Far backgrounds:  bg_far_earth.png, bg_far_moon.png, bg_far_mars.png (all tile seamlessly left-right)
+    Near layers:      bg_moon_dunes.png, bg_mars_dunes.png - re-coloured copies of bg_dunes.png (the moon
+                      one mirrored) with small craters / rocks added; both tile seamlessly left-right
+    Yard (redrawn):   shop.png - same sign, awning and counter as before, now with legs, a base plank,
+                      a ground shadow strip and two cola crates so it stands on the ground
     The "COLA" bottle is a made-up generic brand (no real logos).
+
+
+UI KIT  (Assets/Resources/UI)
+-----------------------------
+Drawn for this project (made with code, no outside source). Free to use:
+    ui_panel.png, ui_button.png, ui_button_down.png, ui_slot.png  (18x18 nine-slice pieces, 6 px border)
+    radar_screen.png
+
+font.ttf        <- Kenney Pixel.ttf            "Kenney Fonts" by Kenney (www.kenney.nl) - CC0
+                   https://kenney.nl/assets/kenney-fonts
+                   (copied unchanged, only renamed)
 
 
 SOUND EFFECTS  (Assets/Resources/Audio)
@@ -83,6 +105,22 @@ alarm.ogg       <- alarm_03.ogg                "30 CC0 SFX loops" by rubberduck 
                    https://opengameart.org/content/30-cc0-sfx-loops
 metal_hit.ogg   <- metal_hit_04.ogg            "100 CC0 metal and wood SFX" by rubberduck - CC0
                    https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+
+The six sounds below are also real recordings. They were only trimmed, faded in/out and
+made louder/quieter (normalized); hiss.ogg was cut so its end flows into its start (loops with no click).
+bird.ogg        <- crow_caw.wav                "Crow caw" (recorded in Cairo) by zeroisnotnull - CC0
+                   https://opengameart.org/content/crow-caw
+fizz.ogg        <- steam hisses - Marker #2.wav  "Steam release sounds" by bart - CC0
+                   https://opengameart.org/content/steam-release-sounds
+crush.ogg       <- bfh1_rock_breaking_01.ogg   "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
+                   https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+zap.ogg         <- spark.wav                   "Electricity Sound Effects" (a small Tesla generator)
+                                               by BMacZero (Brian MacIntosh) - CC0
+                   https://opengameart.org/content/electricity-sound-effects-0
+hiss.ogg        <- sfx100v2_air_01.ogg         "100 CC0 SFX #2" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx-2
+beep.ogg        <- Phone/Phone2.wav            "202 More Sound Effects" (recorded at home) by OwlishMedia - CC0
+                   https://opengameart.org/content/202-more-sound-effects
 
 
 MUSIC  (Assets/Resources/Audio)

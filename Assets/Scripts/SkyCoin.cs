@@ -4,13 +4,28 @@
  * DESCRIPTION: A spinning coin floating in the sky. Fly the rocket through it to get extra
  *              money at the end of the flight. Coins higher up are worth more.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Also caught by very fast rockets, more money on the Moon and Mars stages.
  *********************************************************************************************/
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SkyCoin : MonoBehaviour
 {
+    // Every coin in the sky right now (for the radar)
+    public static readonly List<SkyCoin> All = new List<SkyCoin>();
+
     public int value = 5;
+
+    void OnEnable()
+    {
+        All.Add(this);
+    }
+
+    void OnDisable()
+    {
+        All.Remove(this);
+    }
 
     private Transform look;
 
@@ -59,7 +74,14 @@ public class SkyCoin : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (taken || other.GetComponent<RocketPart>() == null)
+        if (other.GetComponent<RocketPart>() != null)
+            Collect();
+    }
+
+    // Touched by the rocket (from the trigger, or found by the rocket's sweep at high speed)
+    public void Collect()
+    {
+        if (taken)
             return;
 
         // Counted only once, even if it touches two parts
@@ -69,8 +91,8 @@ public class SkyCoin : MonoBehaviour
         RocketeeGame game = RocketeeGame.Instance;
         if (game != null)
         {
-            // Lucky Coins upgrade makes every coin worth more
-            game.Flight.AddCoin(Mathf.RoundToInt(value * game.Data.CoinMultiplier));
+            // Lucky Coins upgrade and the Moon and Mars stages make every coin worth more
+            game.Flight.AddCoin(Mathf.RoundToInt(value * game.Data.CoinMultiplier * game.Data.StageMoney));
             game.Effects.Burst(transform.position, new Color(1f, 0.85f, 0.2f), 6);
         }
 

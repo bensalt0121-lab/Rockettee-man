@@ -8,9 +8,11 @@
  *              when you crash, when you run out of cola and start falling, or when you reach
  *              the goal. (Sky colors, stars, sun, planets and hills are in Scenery.)
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.2
+ * VERSION: 1.3
  * VERSION 1.1: Easier: meteors start higher and are farther apart, coins are worth more.
  * VERSION 1.2: Stages: each stage has its own goal, meteor storm, space junk and fireballs.
+ * VERSION 1.3: Fewer meteors spread wider, made far enough ahead for the radar to see them,
+ *              junk comes from off screen, the Meteor Zapper upgrade, a glow around the Sun.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,7 +21,9 @@ using UnityEngine.InputSystem;
 public class FlightDirector : MonoBehaviour
 {
     // How far left and right of the rocket meteors appear
-    public float spawnWidth = 9f;
+    public float spawnWidth = 13f;
+    // Space junk starts this far to the side (off screen)
+    public float junkSide = 26f;
     public float coinGap = 16f;
 
     public float Height { get; private set; }
@@ -36,6 +40,9 @@ public class FlightDirector : MonoBehaviour
     private float nextJunk;
     private float endTimer;
     private float flightTime;
+    private float zapTimer;
+    private SpriteRenderer beam;
+    private float beamTimer;
 
     void Start()
     {
@@ -57,6 +64,7 @@ public class FlightDirector : MonoBehaviour
         CoinCount = 0;
         endTimer = 0f;
         flightTime = 0f;
+        zapTimer = 1f;
         nextMeteor = stage.firstMeteor;
         nextCoin = 12f;
         nextJunk = stage.junkGap > 0f ? stage.firstMeteor + stage.junkGap : float.MaxValue;
@@ -72,6 +80,9 @@ public class FlightDirector : MonoBehaviour
         }
         spawned.Clear();
         Active = false;
+        if (beam != null)
+            Destroy(beam.gameObject);
+        beam = null;
     }
 
     public void AddCoin(int value)
@@ -91,6 +102,7 @@ public class FlightDirector : MonoBehaviour
         MaxHeight = Mathf.Max(MaxHeight, Height);
 
         SpawnAhead(rocket);
+        UpdateZapper(rocket);
 
         // A crashed rocket that coasts past the goal does not count
         if (Height >= stage.goalHeight && !rocket.Crashed)
@@ -109,10 +121,11 @@ public class FlightDirector : MonoBehaviour
         CheckEnd(rocket);
     }
 
-    // Puts meteors, junk and coins a little above the rocket before you get there
+    // Puts meteors, junk and coins above the rocket before you get there (far enough ahead
+    // that the radar can show them)
     void SpawnAhead(Rocket rocket)
     {
-        float lookAhead = Height + 16f;
+        float lookAhead = Height + Mathf.Max(40f, game.Data.RadarRange + 10f);
         float x = rocket.transform.position.x;
         float goal = stage.goalHeight;
 
@@ -137,7 +150,7 @@ public class FlightDirector : MonoBehaviour
         while (nextJunk < lookAhead && nextJunk < goal - 10f)
         {
             float direction = Random.value < 0.5f ? -1f : 1f;
-            Vector2 spot = new Vector2(x - direction * 14f, rocket.LaunchHeight + nextJunk);
+            Vector2 spot = new Vector2(x - direction * junkSide, rocket.LaunchHeight + nextJunk);
             spawned.Add(Meteor.SpawnJunk(spot, direction).gameObject);
             nextJunk += stage.junkGap * Random.Range(0.6f, 1.4f);
         }
@@ -155,6 +168,71 @@ public class FlightDirector : MonoBehaviour
             }
             nextCoin += coinGap * Random.Range(0.7f, 1.3f);
         }
+    }
+
+    // Meteor Zapper upgrade: a laser on the seat zaps the next meteor in front of the rocket
+    void UpdateZapper(Rocket rocket)
+    {
+        if (beam != null)
+        {
+            beamTimer -= Time.deltaTime;
+            beam.color = new Color(1f, 0.25f, 0.35f, Mathf.Clamp01(beamTimer / 0.15f));
+            if (beamTimer <= 0f)
+            {
+                Destroy(beam.gameObject);
+                beam = null;
+            }
+        }
+
+        float wait = game.Data.ZapperWait;
+        if (wait <= 0f || !rocket.Flying || rocket.Crashed || rocket.Seat == null)
+            return;
+
+        zapTimer -= Time.deltaTime;
+        if (zapTimer > 0f)
+            return;
+
+        // Reaches farther when you go fast, so it still has time to shoot
+        Vector2 from = rocket.Seat.transform.position;
+        float reach = PartCatalog.ZapperRange + rocket.Body.linearVelocity.magnitude * 0.4f;
+        Meteor target = null;
+        float best = float.MaxValue;
+        foreach (Meteor meteor in Meteor.All)
+        {
+            if (meteor == null || meteor.Used)
+                continue;
+            Vector2 offset = (Vector2)meteor.transform.position - from;
+            if (offset.y < -1f || offset.y > reach || Mathf.Abs(offset.x) > 6f + rocket.Radius)
+                continue;
+            if (offset.y < best)
+            {
+                best = offset.y;
+                target = meteor;
+            }
+        }
+        if (target == null)
+            return;
+
+        zapTimer = wait;
+        Vector2 to = target.transform.position;
+        ShowBeam(rocket, from, to);
+        game.Effects.Sparks(to, new Color(1f, 0.5f, 0.5f), 12);
+        Sfx.Play(Sfx.Get("zap") != null ? "zap" : "hit", 0.7f);
+        target.Zap();
+    }
+
+    // A red laser line that moves with the rocket and fades out
+    void ShowBeam(Rocket rocket, Vector2 from, Vector2 to)
+    {
+        if (beam != null)
+            Destroy(beam.gameObject);
+
+        Vector2 line = to - from;
+        beam = SpriteLib.Show(rocket.transform, "Zapper Beam", SpriteLib.Solid(Color.white), new Vector2(line.magnitude, 0.14f), 9);
+        beam.transform.position = (from + to) * 0.5f;
+        beam.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg);
+        beam.color = new Color(1f, 0.25f, 0.35f);
+        beamTimer = 0.15f;
     }
 
     void CheckEnd(Rocket rocket)
@@ -227,5 +305,12 @@ public class FlightDirector : MonoBehaviour
         Sprite sprite = SpriteLib.Get(stage.goalSprite, new Color(0.8f, 0.8f, 0.78f), 256, 256);
         SpriteRenderer goal = SpriteLib.Show(null, "Goal - " + stage.goalName, sprite, Vector2.one * stage.goalSize, -40);
         goal.transform.position = new Vector3(centerX, game.GroundY + stage.goalHeight + stage.goalSize * 0.6f, 0f);
+
+        // The Sun shines: a soft glow behind it
+        if (stage.heat && SpriteLib.Has("sun_glow"))
+        {
+            SpriteRenderer glow = SpriteLib.Show(null, "Sun Glow", SpriteLib.Get("sun_glow", Color.yellow, 128, 128), Vector2.one * stage.goalSize * 1.9f, -41);
+            glow.transform.position = goal.transform.position;
+        }
     }
 }

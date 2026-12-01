@@ -2,13 +2,15 @@
  * COMPONENT OF: Rocketee Game (added by the game)
  * REQUIRED DEPENDENCIES: RocketeeGame, Rocket, LaunchPad, GameUI, Input System package
  * DESCRIPTION: Building the rocket like Lego (or the pig's cart in Bad Piggies). A grid sits on
- *              the launch pad. Pick a part in the bar at the bottom (or press 1-7), then
+ *              the launch pad. Pick a part in the bar at the bottom (or press 1-9), then
  *              left click (or hold and drag) on the grid to place it, right click to take it
- *              off. Every part must touch the seat; loose parts turn red and stay behind.
+ *              off. Big parts fill several cells (the mouse is at their middle). Every part
+ *              must touch the seat; loose parts turn red and stay behind.
  *              While testing in the Unity editor, B auto-builds a balanced rocket from all
  *              your parts (a developer shortcut, not in the real game).
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Big parts (several cells), only one Nitro Engine, tips for the new parts.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -59,8 +61,8 @@ public class BuildMode : MonoBehaviour
         if (ghost != null)
         {
             PartInfo info = PartCatalog.Get(type);
-            ghost.sprite = SpriteLib.Get(info.sprite, info.color);
-            SpriteLib.Fit(ghost, Vector2.one);
+            ghost.sprite = SpriteLib.Get(info.sprite, info.color, 32 * info.width, 32 * info.height);
+            SpriteLib.Fit(ghost, new Vector2(info.width, info.height));
         }
         if (game.UI != null)
             game.UI.RefreshBuildBar();
@@ -70,7 +72,7 @@ public class BuildMode : MonoBehaviour
     {
         foreach (PartInfo info in PartCatalog.Parts)
         {
-            if (game.Data.Available(info.type) > 0)
+            if (!info.retired && game.Data.Available(info.type) > 0)
             {
                 Select(info.type);
                 return;
@@ -98,7 +100,7 @@ public class BuildMode : MonoBehaviour
         }
 
         PartInfo info = PartCatalog.Get(Selected);
-        ghost = SpriteLib.Show(gridRoot, "Ghost", SpriteLib.Get(info.sprite, info.color), Vector2.one, 20);
+        ghost = SpriteLib.Show(gridRoot, "Ghost", SpriteLib.Get(info.sprite, info.color, 32 * info.width, 32 * info.height), new Vector2(info.width, info.height), 20);
     }
 
     void Update()
@@ -139,19 +141,22 @@ public class BuildMode : MonoBehaviour
 
         bool overButtons = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         Vector2Int cell = MouseCell(mouse);
+        PartInfo info = PartCatalog.Get(Selected);
+        // The mouse is at the middle of a big part; spot = its bottom-left cell
+        Vector2Int spot = cell - new Vector2Int((info.width - 1) / 2, (info.height - 1) / 2);
         bool inside = InGrid(cell) && !overButtons;
 
         ghost.gameObject.SetActive(inside);
         if (!inside)
             return;
 
-        ghost.transform.localPosition = Rocket.CellToLocal(cell);
-        bool canPlace = CanPlace(cell, Selected);
+        ghost.transform.localPosition = Rocket.PartCenter(info, spot);
+        bool canPlace = CanPlace(spot, Selected);
         ghost.color = canPlace ? new Color(1f, 1f, 1f, 0.6f) : new Color(1f, 0.3f, 0.3f, 0.35f);
 
         // Hold and drag to place many parts, like painting
         if (mouse.leftButton.isPressed && canPlace)
-            Place(cell);
+            Place(spot);
         else if (mouse.rightButton.isPressed && game.Data.At(cell.x, cell.y) != null)
             Remove(cell);
     }
@@ -170,17 +175,31 @@ public class BuildMode : MonoBehaviour
         return cell.x >= -half && cell.x <= half && cell.y >= 0 && cell.y < game.Data.GridSize;
     }
 
-    bool CanPlace(Vector2Int cell, PartType type)
+    // Every cell the part would fill is on the grid and empty, and you have one left
+    bool CanPlace(Vector2Int spot, PartType type)
     {
-        // Only one seat on a rocket
-        if (type == PartType.Seat && game.Data.Placed(PartType.Seat) > 0)
+        PartInfo info = PartCatalog.Get(type);
+        if (info.retired || game.Data.Available(type) <= 0)
             return false;
-        return game.Data.At(cell.x, cell.y) == null && game.Data.Available(type) > 0;
+        // Only one seat (and one nitro engine) on a rocket
+        if (info.onlyOne && game.Data.Placed(type) > 0)
+            return false;
+
+        for (int dx = 0; dx < info.width; dx++)
+        {
+            for (int dy = 0; dy < info.height; dy++)
+            {
+                Vector2Int cell = spot + new Vector2Int(dx, dy);
+                if (!InGrid(cell) || game.Data.At(cell.x, cell.y) != null)
+                    return false;
+            }
+        }
+        return true;
     }
 
-    void Place(Vector2Int cell)
+    void Place(Vector2Int spot)
     {
-        game.Data.layout.Add(new PlacedPart { x = cell.x, y = cell.y, type = Selected });
+        game.Data.layout.Add(new PlacedPart { x = spot.x, y = spot.y, type = Selected });
         game.Rocket.Rebuild(game.Data, false);
         Sfx.Play("place", 0.6f);
 
@@ -200,9 +219,9 @@ public class BuildMode : MonoBehaviour
         game.UI.RefreshBuildBar();
     }
 
-    // Builds a balanced rocket from every part you own. Left and right always match so it
-    // flies straight: seat at the bottom middle, colas in pairs, crates on top as armor,
-    // fins on the sides and the nose cone on the very top. You can change it afterwards.
+    // Builds a balanced rocket from every part you own (small parts only). Left and right
+    // always match so it flies straight: seat at the bottom middle, colas in pairs, crates on
+    // top as armor, fins on the sides and the nose cone on the very top.
     public void AutoBuild()
     {
         GameSave save = game.Data;
@@ -247,7 +266,7 @@ public class BuildMode : MonoBehaviour
             int width = 0;
             for (int c = 1; c <= Mathf.Min(half, widthBelow); c++)
             {
-                PartType engine = left[(int)PartType.BigCola] >= 2 ? PartType.BigCola : left[(int)PartType.Cola] >= 2 ? PartType.Cola : PartType.Mentos;
+                PartType engine = left[(int)PartType.BigCola] >= 2 ? PartType.BigCola : PartType.Cola;
                 if (left[(int)engine] < 2 || !Free(-c, y) || !Free(c, y))
                     break;
                 Put(-c, y, engine);
@@ -260,7 +279,7 @@ public class BuildMode : MonoBehaviour
         }
 
         // An odd cola goes right above the seat, in the middle, so it still pushes straight
-        foreach (PartType engine in new[] { PartType.BigCola, PartType.Cola, PartType.Mentos })
+        foreach (PartType engine in new[] { PartType.BigCola, PartType.Cola })
         {
             while (left[(int)engine] > 0)
             {
@@ -281,12 +300,21 @@ public class BuildMode : MonoBehaviour
             Put(edge + 1, 0, PartType.Fin);
         }
 
-        // Tanks, shields and crates stacked on top of every column (strongest armor last, on top)
+        // Nitro engine in the middle
+        if (left[(int)PartType.NitroEngine] > 0 && Free(0, Top(0) + 1))
+            Put(0, Top(0) + 1, PartType.NitroEngine);
+
+        // Tanks, gadgets and crates stacked on top of every column (strongest armor last, on top)
+        PartType[] stack =
+        {
+            PartType.Tank, PartType.BigTank, PartType.OxygenTank, PartType.NitroTank, PartType.Battery,
+            PartType.Magnet, PartType.TitaniumCrate, PartType.MetalCrate, PartType.Crate,
+        };
         bool placedSomething = true;
         while (placedSomething)
         {
             placedSomething = false;
-            foreach (PartType crate in new[] { PartType.Tank, PartType.BigTank, PartType.Cooler, PartType.HeatShield, PartType.BubbleShield, PartType.Magnet, PartType.TitaniumCrate, PartType.MetalCrate, PartType.Crate })
+            foreach (PartType crate in stack)
             {
                 if (left[(int)crate] >= 1 && Free(0, Top(0) + 1))
                 {
@@ -342,12 +370,29 @@ public class BuildMode : MonoBehaviour
             return save.Owned(PartType.Seat) > 0 ? "Put your seat on the grid first." : "Pick up the seat in the yard (or buy one in the shop) first.";
 
         HashSet<Vector2Int> connected = Rocket.ConnectedCells(save.layout);
-        if (connected.Count < save.layout.Count)
-            return "Red parts don't touch the seat - they will stay behind!";
+        foreach (PlacedPart part in save.layout)
+        {
+            if (!connected.Contains(new Vector2Int(part.x, part.y)))
+                return "Red parts don't touch the seat - they will stay behind!";
+        }
 
         string problem = Rocket.ProblemWith(save);
         if (problem != null)
             return "Add a cola next to the seat so it can fly.";
+
+        bool nitro = save.Placed(PartType.NitroEngine) > 0;
+        if (nitro && (save.Placed(PartType.NitroTank) == 0 || save.Placed(PartType.Battery) == 0))
+            return "The Nitro Engine needs a Nitrogen Tank AND a Battery on the rocket to work!";
+
+        if (save.Placed(PartType.MegaCola) > 0 && save.Placed(PartType.Tank) + save.Placed(PartType.BigTank) + save.Placed(PartType.GiantTank) == 0)
+            return "The Mega Cola sprays 8 L every second: add tanks so it doesn't run dry!";
+
+        if (save.Stage.needsOxygen)
+        {
+            float air = save.SeatOxygen + save.Placed(PartType.OxygenTank) * PartCatalog.Get(PartType.OxygenTank).oxygen;
+            if (save.Placed(PartType.OxygenTank) == 0)
+                return "No air up here! You only have " + Mathf.RoundToInt(air) + " s of oxygen. Oxygen Tanks give more.";
+        }
 
         // Crates only help when they touch a cola
         int crates = save.Owned(PartType.Crate) + save.Owned(PartType.MetalCrate);
@@ -361,11 +406,12 @@ public class BuildMode : MonoBehaviour
     {
         foreach (PlacedPart cola in save.layout)
         {
-            if (!PartCatalog.Get(cola.type).IsEngine)
+            PartInfo info = PartCatalog.Get(cola.type);
+            if (!info.IsEngine)
                 continue;
-            foreach (Vector2Int side in new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up })
+            foreach (Vector2Int side in Rocket.SidesAndTop(info, new Vector2Int(cola.x, cola.y)))
             {
-                PlacedPart next = save.At(cola.x + side.x, cola.y + side.y);
+                PlacedPart next = save.At(side.x, side.y);
                 if (next != null && PartCatalog.Get(next.type).fuelBonus > 0f)
                     return true;
             }

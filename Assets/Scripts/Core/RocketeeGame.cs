@@ -25,21 +25,22 @@ public class RocketeeGame : MonoBehaviour
 {
     public static RocketeeGame Instance { get; private set; }
 
+    // (These names are new on purpose: old values saved in the Play scene are not used.)
     [Header("Money")]
     // Money for every meter of your best height in a flight
-    public float moneyPerMeter = 0.3f;
-    public int recordBonus = 15;
+    public float dollarsPerMeter = 0.3f;
+    public int newRecordBonus = 15;
 
     [Header("Meteors")]
     // A small meteor hit faster than this (meters per second) gets crushed: no slow down...
-    public float crushSpeed = 150f;
+    public float crushAtSpeed = 150f;
     // ...but the part it hits loses this many hits
     public int crushDamage = 2;
     // A meteor hit slows the rocket down by this much per unit of size (0.04 = 4%)
-    public float hitSlowdown = 0.04f;
+    public float slowdownPerSize = 0.04f;
 
     [Header("Launch pad")]
-    public float padKick = 4f;
+    public float padPush = 4f;
 
     [Header("Yard")]
     // Moves the factory, launch pad, parts and player to their spots every start
@@ -84,6 +85,9 @@ public class RocketeeGame : MonoBehaviour
         }
         Instance = this;
         Data = GameSave.Load();
+        // Unity limits how fast 2D physics objects can move (100 m/s by default): far too slow
+        // for a rocket that flies to the Sun
+        Physics2D.maxTranslationSpeed = Mathf.Max(Physics2D.maxTranslationSpeed, 5000f);
     }
 
     void OnDestroy()
@@ -331,7 +335,7 @@ public class RocketeeGame : MonoBehaviour
         }
 
         Player.SitDown();
-        Rocket.Launch(Data, padKick);
+        Rocket.Launch(Data, padPush);
         Pad.Launch();
         Flight.Begin();
         SetState(GameState.Flight);
@@ -346,7 +350,7 @@ public class RocketeeGame : MonoBehaviour
 
         bool record = height > Data.best + 0.5f;
         int milestoneMoney = PayMilestones(height, out string milestoneText);
-        int earned = MeterMoney(height) + coinMoney + (record ? recordBonus : 0) + milestoneMoney;
+        int earned = MeterMoney(height) + coinMoney + (record ? newRecordBonus : 0) + milestoneMoney;
 
         Data.money += earned;
         Data.flights++;
@@ -362,7 +366,7 @@ public class RocketeeGame : MonoBehaviour
 
     int MeterMoney(float height)
     {
-        return Mathf.FloorToInt(height * moneyPerMeter * Data.MoneyPerMeterMultiplier);
+        return Mathf.FloorToInt(height * dollarsPerMeter * Data.MoneyPerMeterMultiplier);
     }
 
     int PayMilestones(float height, out string text)
@@ -495,7 +499,7 @@ public class RocketeeGame : MonoBehaviour
             return;
         }
         Data.money -= price;
-        Data.orders.Add(new Order { upgrade = false, id = (int)type, timeLeft = PartCatalog.MakeTime(price) });
+        Data.orders.Add(new Order { upgrade = false, id = (int)type, timeLeft = PartCatalog.MakeTime(price), makeTime = PartCatalog.MakeTime(price) });
         Data.Save();
         Sfx.Play("buy");
         UI.Say("Ordered: " + info.name + ". It comes out on the conveyor when it is ready.", 2f);
@@ -513,7 +517,7 @@ public class RocketeeGame : MonoBehaviour
             return;
         }
         Data.money -= price;
-        Data.orders.Add(new Order { upgrade = true, id = (int)type, timeLeft = PartCatalog.MakeTime(price) });
+        Data.orders.Add(new Order { upgrade = true, id = (int)type, timeLeft = PartCatalog.MakeTime(price), makeTime = PartCatalog.MakeTime(price) });
         Data.Save();
         Sfx.Play("buy");
         UI.Say("Ordered: " + info.name + ". It comes out on the conveyor when it is ready.", 2f);

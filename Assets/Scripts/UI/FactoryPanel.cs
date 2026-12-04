@@ -173,7 +173,7 @@ public class FactoryPanel
         if (save.orders.Count > 0)
         {
             Order order = save.orders[0];
-            float total = PartCatalog.MakeTime(game.PriceFor(order));
+            float total = order.makeTime > 0f ? order.makeTime : PartCatalog.MakeTime(game.PriceFor(order));
             makingText.text = "Making: <b>" + order.Name + "</b>\n" + Mathf.CeilToInt(order.timeLeft) + " s left";
             makingBar.fillAmount = Mathf.Clamp01(1f - order.timeLeft / Mathf.Max(0.01f, total));
         }

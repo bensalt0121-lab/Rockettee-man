@@ -20,6 +20,7 @@ public class Factory : Interactable
     public Vector2 Size { get; private set; }
 
     private float smokeTimer;
+    private bool lightsAdded;
 
     public override Vector2 InteractPoint => (Vector2)transform.position + Vector2.up * 0.8f;
 
@@ -76,15 +77,14 @@ public class Factory : Interactable
             Belt = go.AddComponent<Conveyor>();
         }
         Belt.Build(this);
-    }
 
-    void Start()
-    {
-        if (!Application.isPlaying)
-            return;
-        // Warm light from the windows
-        Lighting.AddLight(transform, new Vector2(-Size.x * 0.2f, Size.y * 0.45f), new Color(1f, 0.75f, 0.4f), Size.x * 0.9f, 0.9f);
-        Lighting.AddLight(transform, new Vector2(Size.x * 0.25f, Size.y * 0.45f), new Color(1f, 0.75f, 0.4f), Size.x * 0.7f, 0.7f);
+        // Warm light from the windows (only while playing, once)
+        if (Application.isPlaying && !lightsAdded)
+        {
+            lightsAdded = true;
+            Lighting.AddLight(transform, new Vector2(-Size.x * 0.2f, Size.y * 0.45f), new Color(1f, 0.75f, 0.4f), Size.x * 0.9f, 0.9f);
+            Lighting.AddLight(transform, new Vector2(Size.x * 0.25f, Size.y * 0.45f), new Color(1f, 0.75f, 0.4f), Size.x * 0.7f, 0.7f);
+        }
     }
 
     void Update()

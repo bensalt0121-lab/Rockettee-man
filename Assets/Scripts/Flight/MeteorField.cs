@@ -34,9 +34,18 @@ public class SpaceRock
     public bool gone;
     // Made during the flight (dust, groups): counted from this time
     public float born;
+    // Rocks of the noise map drift back and forth (so they never leave the area they were made in)
+    public bool wanders;
+    public const float WanderTime = 20f;
     public Meteor view;
 
-    public Vector2 PositionAt(float time) => start + velocity * (time - born);
+    public Vector2 PositionAt(float time)
+    {
+        float t = time - born;
+        if (wanders)
+            t = Mathf.PingPong(t, WanderTime);
+        return start + velocity * t;
+    }
     public float AngleAt(float time) => startAngle + spin * (time - born);
     public int Damage => kind == HazardKind.Dust ? 1 : kind == HazardKind.Fireball ? 2 + Mathf.FloorToInt(size) : Mathf.CeilToInt(size);
     public Color Color => kind == HazardKind.Fireball ? new Color(1f, 0.55f, 0.1f) : new Color(0.55f, 0.47f, 0.4f);
@@ -184,7 +193,9 @@ public class MeteorField : MonoBehaviour
 
                 Vector2 spot = new Vector2(key.x * ChunkSize + i * SampleStep, groundY + height) + Random.insideUnitCircle * SampleStep * 0.5f;
                 bool fire = height > World.HeatHeight && Random.value < Mathf.InverseLerp(World.HeatHeight, World.SunHeight, height) * 0.6f;
-                rocks.Add(NewRock(spot, RandomSize(), fire ? HazardKind.Fireball : HazardKind.Meteor, 0f));
+                SpaceRock rock = NewRock(spot, RandomSize(), fire ? HazardKind.Fireball : HazardKind.Meteor, 0f);
+                rock.wanders = true;
+                rocks.Add(rock);
             }
         }
         Random.state = saved;
@@ -224,8 +235,9 @@ public class MeteorField : MonoBehaviour
     public void Near(Vector2 center, float range, List<SpaceRock> results)
     {
         results.Clear();
-        Vector2Int low = KeyFor(center - Vector2.one * range, groundY);
-        Vector2Int high = KeyFor(center + Vector2.one * range, groundY);
+        // Rocks wander up to about 130 m from where they were made, so look a bit wider
+        Vector2Int low = KeyFor(center - Vector2.one * (range + 150f), groundY);
+        Vector2Int high = KeyFor(center + Vector2.one * (range + 150f), groundY);
         float rangeSquared = range * range;
         for (int x = low.x; x <= high.x; x++)
         {

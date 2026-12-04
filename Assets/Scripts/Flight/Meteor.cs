@@ -106,7 +106,7 @@ public class Meteor : MonoBehaviour
         if (game != null)
             game.Data.meteorsHit++;
 
-        bool crushed = game != null && rock.kind == HazardKind.Meteor && rock.size < 1f && rocket.Speed >= game.crushSpeed;
+        bool crushed = game != null && rock.kind == HazardKind.Meteor && rock.size < 1f && rocket.Speed >= game.crushAtSpeed;
         if (crushed)
         {
             part.TakeHit(game.crushDamage);
@@ -117,7 +117,7 @@ public class Meteor : MonoBehaviour
         {
             part.TakeHit(rock.Damage);
             if (game != null && rock.kind != HazardKind.Dust)
-                rocket.SlowDown(game.hitSlowdown * rock.size);
+                rocket.SlowDown(game.slowdownPerSize * rock.size);
             Sfx.Play(rock.size >= 2.5f && Sfx.Get("impact_big") != null ? "impact_big" : rock.kind == HazardKind.Fireball ? "explosion" : "hit", rock.kind == HazardKind.Dust ? 0.4f : 0.9f);
         }
 

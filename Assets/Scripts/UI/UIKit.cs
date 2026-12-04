@@ -216,11 +216,9 @@ public static class UIKit
             onClick();
         });
 
-        if (!string.IsNullOrEmpty(label))
-        {
-            Text text = Label(image.transform, label, fontSize, TextAnchor.MiddleCenter, Color.white);
-            Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(6f, 3f), new Vector2(-6f, 0f));
-        }
+        // Always a text (even empty), so SetButtonText can change it later
+        Text text = Label(image.transform, label ?? "", fontSize, TextAnchor.MiddleCenter, Color.white);
+        Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(6f, 3f), new Vector2(-6f, 0f));
         image.gameObject.AddComponent<UIButtonFx>().Setup(button, image);
         return button;
     }

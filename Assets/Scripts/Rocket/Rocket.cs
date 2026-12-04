@@ -69,10 +69,13 @@ public class Rocket : MonoBehaviour
     public int CellsTall { get; private set; } = 1;
 
     public Vector2 Center => Body.worldCenterOfMass;
+    // Where the rocket is drawn (smoothed), for the camera so it does not shake
+    public Vector2 DrawnCenter => transform.TransformPoint(Body.centerOfMass);
     public float Radius { get; private set; } = 1f;
 
     private SpriteRenderer pilot;
     private SpriteRenderer bubble;
+    private Transform pipesHolder;
     private AudioSource sprayLoop;
     private AudioSource engineLoop;
     private AudioSource windLoop;
@@ -166,9 +169,13 @@ public class Rocket : MonoBehaviour
         if (bubble != null)
             Destroy(bubble.gameObject);
         bubble = null;
-        Transform oldPipes = transform.Find("Pipes");
-        if (oldPipes != null)
-            Destroy(oldPipes.gameObject);
+        // Taken off right away (Destroy waits until the end of the frame)
+        if (pipesHolder != null)
+        {
+            pipesHolder.SetParent(null);
+            Destroy(pipesHolder.gameObject);
+        }
+        pipesHolder = null;
 
         HashSet<Vector2Int> connected = ConnectedCells(save.layout);
         float seatX = 0f;
@@ -245,6 +252,7 @@ public class Rocket : MonoBehaviour
 
         Transform holder = new GameObject("Pipes").transform;
         holder.SetParent(transform, false);
+        pipesHolder = holder;
 
         foreach (Pipe pipe in save.pipes)
         {
@@ -270,10 +278,10 @@ public class Rocket : MonoBehaviour
         GameObject pipe = new GameObject("Pipe");
         pipe.transform.SetParent(holder, false);
         SpriteLib.Line(pipe.transform, "Outline", from, to, 0.2f, new Color(0.1f, 0.1f, 0.12f), 6);
-        SpriteLib.Line(pipe.transform, "Pipe", from, to, 0.11f, color, 6).sortingOrder = 6;
-        SpriteRenderer end1 = SpriteLib.Show(pipe.transform, "Joint", SpriteLib.Circle(16, new Color(0.75f, 0.77f, 0.8f)), Vector2.one * 0.26f, 6);
+        SpriteLib.Line(pipe.transform, "Pipe", from, to, 0.11f, color, 7);
+        SpriteRenderer end1 = SpriteLib.Show(pipe.transform, "Joint", SpriteLib.Circle(16, new Color(0.75f, 0.77f, 0.8f)), Vector2.one * 0.26f, 8);
         end1.transform.localPosition = from;
-        SpriteRenderer end2 = SpriteLib.Show(pipe.transform, "Joint", SpriteLib.Circle(16, new Color(0.75f, 0.77f, 0.8f)), Vector2.one * 0.26f, 6);
+        SpriteRenderer end2 = SpriteLib.Show(pipe.transform, "Joint", SpriteLib.Circle(16, new Color(0.75f, 0.77f, 0.8f)), Vector2.one * 0.26f, 8);
         end2.transform.localPosition = to;
         return pipe;
     }

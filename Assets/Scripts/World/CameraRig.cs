@@ -101,7 +101,7 @@ public class CameraRig : MonoBehaviour
                 Vector2 flying = rocket.Body.linearVelocity;
                 float speed = flying.magnitude;
                 Vector2 ahead = speed > 1f ? flying / speed * Mathf.Min(maxLookAhead, speed * 0.025f) : Vector2.zero;
-                target = rocket.Center + ahead + Vector2.up * 2f;
+                target = rocket.DrawnCenter + ahead + Vector2.up * 2f;
                 size = Mathf.Min(maxFlightSize, flightSize + speed * speedZoom);
                 // Follows a fast rocket closely so it never leaves the screen
                 smooth = 0.04f;

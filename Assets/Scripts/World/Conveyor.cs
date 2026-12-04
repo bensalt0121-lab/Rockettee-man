@@ -213,7 +213,7 @@ public class Conveyor : MonoBehaviour
         if (!making)
             return;
         Order order = save.orders[0];
-        float total = PartCatalog.MakeTime(RocketeeGame.Instance.PriceFor(order));
+        float total = order.makeTime > 0f ? order.makeTime : PartCatalog.MakeTime(RocketeeGame.Instance.PriceFor(order));
         float done = Mathf.Clamp01(1f - order.timeLeft / Mathf.Max(0.01f, total));
         SpriteLib.Fit(barFill, new Vector2(1.5f * done, 0.14f));
         barFill.transform.position = (Vector2)barBack.transform.position + new Vector2(-0.75f + 0.75f * done, 0f);

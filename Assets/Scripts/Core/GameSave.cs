@@ -40,6 +40,8 @@ public class Order
     public int id;
     // Seconds of making left (orders), or 0 when it is a box waiting on the conveyor
     public float timeLeft;
+    // Seconds it takes to make in total (for the progress bar)
+    public float makeTime;
 
     public string Name => upgrade ? PartCatalog.Get((UpgradeType)id).name : PartCatalog.Get((PartType)id).name;
     public string Sprite => upgrade ? PartCatalog.Get((UpgradeType)id).sprite : PartCatalog.Get((PartType)id).sprite;

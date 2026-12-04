@@ -276,8 +276,6 @@ public class GameUI : MonoBehaviour
         statusText = UIKit.Label(root, "", 15, TextAnchor.UpperRight, UIKit.TextDim);
         UIKit.Place(statusText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-380f, -130f), new Vector2(-16f, -60f));
 
-        messageText = UIKit.Label(root, "", 24, TextAnchor.MiddleCenter, Color.white);
-        UIKit.Place(messageText.rectTransform, new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.76f), Vector2.zero, Vector2.zero);
         promptText = UIKit.Label(root, "", 22, TextAnchor.MiddleCenter, UIKit.Gold);
         UIKit.Place(promptText.rectTransform, new Vector2(0.1f, 0f), new Vector2(0.9f, 0f), new Vector2(0f, 64f), new Vector2(0f, 100f));
 
@@ -294,6 +292,9 @@ public class GameUI : MonoBehaviour
         BuildBanner();
         BuildResultsPanel();
         BuildWinPanel();
+        // Messages on top of the factory and results screens, below the milestone banner
+        messageText = UIKit.Label(root, "", 24, TextAnchor.MiddleCenter, Color.white);
+        UIKit.Place(messageText.rectTransform, new Vector2(0.1f, 0.53f), new Vector2(0.9f, 0.66f), Vector2.zero, Vector2.zero);
         Map = new MapView(game, root);
         BuildPausePanel();
         BuildDevPanel();

@@ -174,7 +174,7 @@ public class HudPanel
         float height = rocket.Height;
         float speed = rocket.Speed;
         heightText.text = World.Meters(height);
-        bool crush = speed >= game.crushSpeed && rocket.Flying && !rocket.Crashed && height > World.SpaceHeight;
+        bool crush = speed >= game.crushAtSpeed && rocket.Flying && !rocket.Crashed && height > World.SpaceHeight;
         speedText.text = Mathf.RoundToInt(speed) + " m/s" + (crush ? "   <color=#ffaa44>CRUSH SPEED</color>" : "");
         zoneText.text = game.Demo ? "Teacher demo" : World.ZoneName(height) + "   -   " + Mathf.FloorToInt(Mathf.Clamp01(height / World.SunHeight) * 100f) + "% of the way to the Sun";
 

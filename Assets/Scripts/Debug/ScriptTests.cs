@@ -25,6 +25,10 @@ public class ScriptCheck
     public string script;
     public string file;
     public string what;
+    // Picture on the card (a UI icon or a sprite name)
+    public string icon;
+    // A thing in the game (a part, the factory, a meteor...) instead of a script
+    public bool isObject;
     public System.Func<string> live;
     public readonly List<(string name, System.Func<string> test)> tests = new List<(string, System.Func<string>)>();
     public readonly List<(string label, System.Action action)> tries = new List<(string, System.Action)>();
@@ -145,8 +149,8 @@ public static class ScriptTests
                 return Physics2D.maxTranslationSpeed + " m/s";
             })
             .Try("+$500", () => game.DevAddMoney(500))
-            .Try("Free test order (3 s)", game.DebugFreeOrder)
-            .Try("Finish orders now", game.DevFinishFactory);
+            .Try("Free test order (3 s)", () => game.DebugFreeOrder())
+            .Try("Finish orders now", () => game.DevFinishFactory());
 
         Add("Core", "GameSave", "Core/GameSave.cs",
             "Everything the game remembers between plays (money, research, parts, orders, the rocket and its pipes). Saved in PlayerPrefs.",
@@ -308,12 +312,12 @@ public static class ScriptTests
                 return "Rocket height: " + World.Meters(h) + "\nGravity there: " + (World.Gravity * World.GravityFactor(h)).ToString("0.00") + " m/s2\nAir there: "
                     + (World.AirDensity(h) * 100f).ToString("0.0") + "%\nZone: " + World.ZoneName(h);
             })
-            .Test("Gravity is 9.81 on the ground and weaker higher up", () =>
+            .Test("Gravity is full on the ground and weaker higher up", () =>
             {
                 Expect(Mathf.Approximately(World.GravityFactor(0f), 1f), "Not 1 on the ground");
                 Expect(World.GravityFactor(20000f) < World.GravityFactor(1000f), "Not weaker higher up");
                 Expect(World.GravityFactor(1000000f) >= World.GravityMin, "Gets weaker than the minimum");
-                return "ground 9.81, 20 km " + (World.Gravity * World.GravityFactor(20000f)).ToString("0.0") + ", lowest " + (World.Gravity * World.GravityMin).ToString("0.0");
+                return "ground " + World.Gravity.ToString("0.0") + ", 20 km " + (World.Gravity * World.GravityFactor(20000f)).ToString("0.0") + ", lowest " + (World.Gravity * World.GravityMin).ToString("0.0");
             })
             .Test("The air gets thin higher up", () =>
             {
@@ -595,6 +599,12 @@ public static class ScriptTests
                 Expect(width >= 90f, "Only " + width + " tiles wide");
                 return width + " tiles";
             })
+            .Test("The free seat and colas lie next to the launch pad", () =>
+            {
+                foreach (var starter in YardBuilder.StarterParts)
+                    Expect(Mathf.Abs(starter.x - YardBuilder.PadX) < 10f, starter.id + " is " + Mathf.Abs(starter.x - YardBuilder.PadX) + " units from the pad");
+                return YardBuilder.StarterParts.Length + " parts close to the pad";
+            })
             .Test("The factory is next to the launch pad", () =>
             {
                 float gap = game.Pad.transform.position.x - game.Factory.transform.position.x;
@@ -613,8 +623,8 @@ public static class ScriptTests
                 Expect(height >= 0f && height < 1f, "The end of the belt is " + height + " above the ground");
                 return "end " + height.ToString("0.00") + " above the ground";
             })
-            .Try("Free test order (3 s)", game.DebugFreeOrder)
-            .Try("Finish orders now", game.DevFinishFactory);
+            .Try("Free test order (3 s)", () => game.DebugFreeOrder())
+            .Try("Finish orders now", () => game.DevFinishFactory());
 
         Add("World", "LaunchPad", "World/LaunchPad.cs",
             "Where you build and take off. The steam pistons push the rocket up; the player walks in front of it (no getting stuck).",
@@ -660,7 +670,7 @@ public static class ScriptTests
                 Expect(game.Build.PipesUnlocked == game.Data.IsResearched("tanks"), "Pipe tool lock is wrong");
                 return game.Build.PipesUnlocked ? "unlocked" : "locked (research Tanks & Pipes)";
             })
-            .Try("Open build mode", game.EnterBuild);
+            .Try("Open build mode", () => game.EnterBuild());
 
         // ================= UI =================
         Add("UI", "UIKit", "UI/UIKit.cs",
@@ -692,8 +702,15 @@ public static class ScriptTests
             })
             .Try("Show a banner", () => game.UI.Banner("Debug banner!", "This is how milestones look"))
             .Try("Show a message", () => game.UI.Say("This is a message", 2f))
-            .Try("Open / close the map", game.UI.ToggleMap)
-            .Try("Dev info (F9)", game.UI.ToggleDebugInfo);
+            .Try("Open / close the map", () => game.UI.ToggleMap())
+            .Try("Dev info (F9)", () => game.UI.ToggleDebugInfo());
+
+        Add("UI", "GuidePanel", "UI/GuidePanel.cs",
+            "The guide on the left: a very short tutorial (one step at a time, with an arrow in the yard), then your next goal, and the keys for what you are doing right now. H hides it.",
+            () => "Tutorial step: " + (game.Data.tutorial + 1) + "   Shown: " + Yes(game.UI.Guide.Visible) + "   Setting: " + Yes(Settings.ShowGuide))
+            .Test("The guide exists", () => { Expect(game.UI.Guide != null, "No guide"); return "ok"; })
+            .Try("Show / hide the guide (H)", () => game.UI.Guide.Toggle())
+            .Try("Restart the tutorial", () => { game.Data.tutorial = 0; game.Data.Save(); });
 
         Add("UI", "MainMenu", "UI/MainMenu.cs",
             "The start screen in the Menu scene: Play, Character & Skin, Settings (with reset and dev mode), Credits, Quit, and an animated background.",

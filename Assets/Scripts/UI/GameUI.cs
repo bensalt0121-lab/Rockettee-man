@@ -8,9 +8,10 @@
  *              Sun, pause with settings and reset, dev tools, dev info). The big screens have
  *              their own scripts: HudPanel (flight), BuildPanel, FactoryPanel, MapView.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.0
+ * VERSION: 2.1
  * VERSION 2.0: Cartoon UI, split into panels, map, music box, research and factory status,
  *              settings and reset in the pause menu, dev info.
+ * VERSION 2.1: The guide on the left (tutorial + keys, H), debug mode.
  *********************************************************************************************/
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,6 +25,7 @@ public class GameUI : MonoBehaviour
     public MapView Map { get; private set; }
     public MusicWidget Music { get; private set; }
     public DebugMode Debugger { get; private set; }
+    public GuidePanel Guide { get; private set; }
 
     private RocketeeGame game;
     private RectTransform root;
@@ -183,10 +185,16 @@ public class GameUI : MonoBehaviour
         Map.Update();
         Music.Update();
         UpdateDebug();
+        Guide.Update(Map.Visible || game.Paused || game.Demo || (Debugger != null && Debugger.Visible));
+        // The guide on the left already shows the keys
+        hintText.enabled = !Guide.Visible;
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || game.JustChanged)
             return;
+
+        if (keyboard.hKey.wasPressedThisFrame && !game.Paused)
+            Guide.Toggle();
 
         if (keyboard.escapeKey.wasPressedThisFrame && Map.Visible)
             Map.Show(false);
@@ -248,7 +256,7 @@ public class GameUI : MonoBehaviour
             "Speed: " + (rocket != null ? rocket.Speed.ToString("0.0") : "0") + " m/s\n" +
             "Mass: " + (rocket != null ? rocket.Mass.ToString("0.0") : "0") + " kg (with fuel)\n" +
             "Thrust: " + (rocket != null ? rocket.ThrustNow.ToString("0") : "0") + " N   Drag: " + (rocket != null ? rocket.DragNow.ToString("0") : "0") + " N\n" +
-            "Gravity: " + (rocket != null ? rocket.GravityNow.ToString("0.00") : "9.81") + " m/s2   Air: " + (World.AirDensity(height) * 100f).ToString("0.0") + "%\n" +
+            "Gravity: " + (rocket != null ? rocket.GravityNow.ToString("0.00") : World.Gravity.ToString("0.00")) + " m/s2   Air: " + (World.AirDensity(height) * 100f).ToString("0.0") + "%\n" +
             "Meteors made: " + (field != null ? field.Generated : 0) + "   drawn: " + (field != null ? field.Drawn : 0) + "\n" +
             "Noise map: chunks " + MeteorField.ChunkSize + " m, value <= " + MeteorField.Threshold + "\n" +
             "Orders: " + game.Data.orders.Count + "   Boxes: " + game.Data.boxes.Count + "   Research: " + (game.Data.researching == "" ? "-" : game.Data.researching) + "\n" +
@@ -287,6 +295,7 @@ public class GameUI : MonoBehaviour
         UIKit.Place(hintText.rectTransform, Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-330f, 0f));
 
         Hud = new HudPanel(game, root);
+        Guide = new GuidePanel(game, root);
         Build = new BuildPanel(game, root);
         Factory = new FactoryPanel(game, root);
         Music = new MusicWidget(root);
@@ -494,7 +503,7 @@ public class GameUI : MonoBehaviour
     void BuildDebugBox()
     {
         Image back = UIKit.Slot(root, "Dev Info", new Color(1f, 1f, 1f, 0.95f));
-        UIKit.Place(back.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -330f), new Vector2(430f, -72f));
+        UIKit.Place(back.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-480f, -420f), new Vector2(-64f, -150f));
         debugBox = back.gameObject;
         debugText = UIKit.Label(back.transform, "", 14, TextAnchor.UpperLeft, new Color(0.75f, 1f, 0.8f));
         UIKit.Fill(debugText.rectTransform, 12f);

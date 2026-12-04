@@ -32,22 +32,22 @@ public static class YardBuilder
     public static readonly float[] CactusX = { 14f, 16.5f };
     public const float CactusScale = 2f;
 
-    // At the start you only have a seat and two colas lying around
+    // At the start you only have a seat and two colas, lying right next to the launch pad
     public static readonly (string id, PartType type, float x)[] StarterParts =
     {
-        ("starter_seat", PartType.Seat, -19f),
-        ("starter_cola_1", PartType.Cola, -24f),
-        ("starter_cola_2", PartType.Cola, 22f),
+        ("starter_seat", PartType.Seat, 7.6f),
+        ("starter_cola_1", PartType.Cola, 9.1f),
+        ("starter_cola_2", PartType.Cola, 10.6f),
     };
 
-    public static readonly float[] LampX = { -31f, -16f, 0.8f, 10f, 26f, 40f };
+    public static readonly float[] LampX = { -31f, -16f, 0.8f, 18.8f, 26f, 40f };
 
     public static readonly (string sprite, float x, int w, int h, float scale)[] Decorations =
     {
         ("rock_1", -45f, 32, 16, 1.5f), ("bush", -41f, 32, 24, 1.75f), ("small_cactus", -37.5f, 16, 32, 2f),
         ("skull", -34f, 16, 16, 1.5f), ("rock_2", -27f, 16, 16, 1.5f), ("small_cactus", -22f, 16, 32, 2f),
-        ("sign_shop", -13.5f, 32, 32, 1.5f), ("sign_launch", 8f, 32, 32, 1.5f), ("rock_2", 11.5f, 16, 16, 1.5f),
-        ("bush", 19f, 32, 24, 1.75f), ("rock_1", 24f, 32, 16, 1.5f), ("small_cactus", 30f, 16, 32, 2f),
+        ("sign_shop", -13.5f, 32, 32, 1.5f), ("sign_launch", 12.3f, 32, 32, 1.5f), ("rock_2", 20.5f, 16, 16, 1.5f),
+        ("bush", 22.5f, 32, 24, 1.75f), ("rock_1", 27.8f, 32, 16, 1.5f), ("small_cactus", 30f, 16, 32, 2f),
         ("skull", 33f, 16, 16, 1.5f), ("bush", 37f, 32, 24, 1.75f), ("rock_1", 44f, 32, 16, 1.5f),
     };
 

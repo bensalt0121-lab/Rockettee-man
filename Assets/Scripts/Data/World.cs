@@ -28,7 +28,8 @@ public static class World
 
     // ---------- Physics ----------
     // Gravity on the ground (m/s^2). Higher up it gets weaker, but never below GravityMin of it.
-    public const float Gravity = 9.81f;
+    // (Real Earth is 9.81; 7 makes the first flights less hard. Change it here.)
+    public const float Gravity = 7f;
     public const float GravityRadius = 60000f;
     public const float GravityMin = 0.3f;
     // The air halves about every 2,800 m (thinner air = less drag)

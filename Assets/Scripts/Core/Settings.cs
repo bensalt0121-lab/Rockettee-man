@@ -32,6 +32,14 @@ public static class Settings
     private const string LightsKey = "RocketeeMan.Lights";
     private const string ShakeKey = "RocketeeMan.Shake";
     private const string SongKey = "RocketeeMan.Song";
+    private const string GuideKey = "RocketeeMan.Guide";
+
+    // The tutorial guide on the left side of the screen (H shows or hides it)
+    public static bool ShowGuide
+    {
+        get => PlayerPrefs.GetInt(GuideKey, 1) == 1;
+        set { PlayerPrefs.SetInt(GuideKey, value ? 1 : 0); PlayerPrefs.Save(); }
+    }
 
     public static int RocketSkin
     {

@@ -86,17 +86,12 @@ pickup.ogg      <- beltHandle1.ogg             "RPG Audio" by Kenney - CC0
 coin.ogg        <- handleCoins2.ogg            "RPG Audio" by Kenney - CC0
 buy.ogg         <- handleCoins.ogg             "RPG Audio" by Kenney - CC0
 error.ogg       <- dropLeather.ogg             "RPG Audio" by Kenney - CC0
-place.ogg       <- impactWood_light_000.ogg    "Impact Sounds" by Kenney - CC0   https://kenney.nl/assets/impact-sounds
-remove.ogg      <- card-slide-1.ogg            "Casino Audio" by Kenney - CC0    https://kenney.nl/assets/casino-audio
 spray_loop.ogg  <- loop_water_03.ogg           "40 CC0 water / splash / slime SFX" by rubberduck - CC0
                    https://opengameart.org/content/40-cc0-water-splash-slime-sfx
-hit.ogg         <- bfh1_rock_breaking_03.ogg   "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
 fall.ogg        <- bfh1_falling_04.ogg         "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
                    https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 crate_break.ogg <- wood_breaking_01.ogg        "100 CC0 metal and wood SFX" by rubberduck - CC0
                    https://opengameart.org/content/100-cc0-metal-and-wood-sfx
-explosion.ogg   <- cannon_02.ogg               "25 CC0 bang / firework SFX" by rubberduck - CC0
-                   https://opengameart.org/content/25-cc0-bang-firework-sfx
 win.ogg         <- Well Done CCBY3.ogg         "Well Done" (people clapping) by qubodup - CC0
                    https://opengameart.org/content/well-done
                    (the file name still says CCBY3, but the page licence is now CC0)
@@ -150,6 +145,43 @@ cash.ogg        <- three real recordings layered into one "ka-ching" (no cash re
                    https://opengameart.org/content/100-cc0-sfx
                    pickup_coins.wav             "Various Sound Effects" by laleksic - CC0
                    https://opengameart.org/content/various-sound-effects
+
+The fifteen sounds below were added in the "better sound" update. They are all real recordings
+(no synthesized sounds). They were only trimmed, faded in/out, made mono and normalized (the four
+steps and the three coins were set to the same loudness); rumble_loop.ogg was cut and cross-faded so
+its end flows into its start. explosion, hit, place and remove replace the older sounds of the same name.
+step_1.ogg      <- footstep_snow_000.ogg       "Impact Sounds" by Kenney - CC0   https://kenney.nl/assets/impact-sounds
+step_2.ogg      <- footstep_snow_001.ogg       "Impact Sounds" by Kenney - CC0
+step_3.ogg      <- footstep_snow_003.ogg       "Impact Sounds" by Kenney - CC0
+step_4.ogg      <- footstep_snow_004.ogg       "Impact Sounds" by Kenney - CC0
+                   (crunchy steps in snow, they sound like dry sand)
+land.ogg        <- jumpland.wav                "Jump Landing Sound" by MentalSanityOff (submitted by qubodup) - CC0
+                   https://opengameart.org/content/jump-landing-sound
+ignition.ogg    <- LEGIT_FIR_Fire_Staff 1-Audio.wav  "Fire Staff Sound Effects" by LEGIT Audio - CC0
+                   https://opengameart.org/content/fire-staff-sound-effects
+rumble_loop.ogg <- underwater_or_space_engine.ogg  "underwater or space engine rumble" by gmason - CC0
+                   https://opengameart.org/content/underwater-or-space-engine-rumble
+                   (a recording of the sea on a windy day; the author filtered it so only the low rumble is left)
+explosion.ogg   <- ExplosionMetal.wav          "Tiny Naval Battle Sounds Set" by qubodup - CC0
+                   https://opengameart.org/content/tiny-naval-battle-sounds-set
+                   (made from public domain recordings; replaces the old explosion, cannon_02.ogg from
+                    "25 CC0 bang / firework SFX" by rubberduck)
+hit.ogg         <- bfh1_metal_hit_04.ogg       "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
+                   https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+                   (replaces the old hit, bfh1_rock_breaking_03.ogg from the same pack)
+place.ogg       <- switch23.ogg                "UI Audio" by Kenney - CC0        https://kenney.nl/assets/ui-audio
+                   (replaces the old place, impactWood_light_000.ogg from "Impact Sounds" by Kenney)
+remove.ogg      <- vial-glass-round-uncork-01.wav  "Fantasy Accessory SFX Library" by Vehicle (Jan Schupke) - CC0
+                   https://opengameart.org/content/fantasy-accessory-sfx-library
+                   (a cork popping out of a glass vial; replaces the old remove, card-slide-1.ogg from
+                    "Casino Audio" by Kenney)
+hover.ogg       <- rollover2.ogg               "UI Audio" by Kenney - CC0        https://kenney.nl/assets/ui-audio
+coin_1.ogg      <- Money/Money_02.wav          "202 More Sound Effects" (recorded at home) by OwlishMedia - CC0
+                   https://opengameart.org/content/202-more-sound-effects
+coin_2.ogg      <- coinflip-01.wav             "Fantasy Accessory SFX Library" by Vehicle (Jan Schupke) - CC0
+                   https://opengameart.org/content/fantasy-accessory-sfx-library
+coin_3.ogg      <- coin_drop.flac              "Coin Drop" (a coin dropped on a table) by Vinrax - CC0
+                   https://opengameart.org/content/coin-drop
 
 
 MUSIC  (Assets/Resources/Music)

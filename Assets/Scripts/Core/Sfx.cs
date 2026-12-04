@@ -23,7 +23,7 @@ public static class Sfx
     {
         { "click", 0.6f }, { "hover", 0.25f }, { "step", 0.35f }, { "land", 0.5f }, { "jump", 0.5f },
         { "coin", 0.55f }, { "buy", 0.6f }, { "cash", 0.7f }, { "pickup", 0.7f }, { "place", 0.7f }, { "remove", 0.6f },
-        { "hit", 0.85f }, { "explosion", 0.9f }, { "impact_big", 0.95f }, { "crush", 0.8f }, { "metal_hit", 0.8f },
+        { "hit", 0.85f }, { "explosion", 0.7f }, { "impact_big", 0.95f }, { "crush", 0.8f }, { "metal_hit", 0.8f },
         { "launch", 0.8f }, { "ignition", 0.9f }, { "alarm", 0.6f }, { "beep", 0.45f }, { "bird", 0.6f },
     };
 

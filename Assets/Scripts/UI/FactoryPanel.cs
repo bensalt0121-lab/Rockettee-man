@@ -211,8 +211,8 @@ public class FactoryPanel
         GameSave save = game.Data;
         foreach (PartInfo info in PartCatalog.Parts)
         {
-            // You only need one seat (and there is a free one lying in the yard)
-            if (info.type == PartType.Seat && (save.Owned(PartType.Seat) > 0 || !save.collected.Contains("starter_seat")))
+            // You only need one seat (it is always sold while you have none, so you can never get stuck)
+            if (info.type == PartType.Seat && save.Owned(PartType.Seat) + save.Coming(PartType.Seat) > 0)
                 continue;
             PartType type = info.type;
             Sprite icon = SpriteLib.Get(info.sprite, info.color, 32 * info.width, 32 * info.height);

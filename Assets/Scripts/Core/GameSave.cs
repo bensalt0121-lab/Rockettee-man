@@ -56,6 +56,8 @@ public class GameSave
     public bool reachedSun;
     public int meteorsHit;
     public int meteorsDodged;
+    // How far you are in the tutorial guide
+    public int tutorial;
 
     public int[] owned = new int[0];
     public int[] upgrades = new int[0];

@@ -12,6 +12,7 @@ Made by Ben Xiao, with help from Claude (AI coding assistant).
 | --- | --- |
 | `Assets/Scenes/Menu.unity` | Start screen: Play / Continue, Character & Skin, Settings, Credits, Quit |
 | `Assets/Scenes/Play.unity` | The game: the yard on Earth and the whole sky up to the Sun |
+| `Assets/Scenes/ObstacleDemo.unity` | For the class video: the rocket in space with meteors and fireballs of different sizes moving in different directions (press Play and record) |
 
 Open **Menu** and press Play (or press Play in the Play scene to skip the menu). Everything
 (the factory, the UI, the sky, the meteors) is made by the scripts when the game starts.
@@ -30,7 +31,9 @@ Open **Menu** and press Play (or press Play in the Play scene to skip the menu).
 ## How to play
 
 1. **Yard:** run with **A/D**, jump with **Space**. You start with nothing: pick up the seat
-   and the two colas lying around.
+   and the two colas lying right next to the launch pad. The **guide** on the left (H hides it)
+   walks you through your first flight step by step, with an arrow showing where to go, and
+   always lists the keys for what you are doing. (If you ever have no seat, the factory sells one.)
 2. **Factory (E, or Tab anywhere):** order parts and upgrades. Orders are not instant: the
    factory makes one thing at a time, then it rides out on the **conveyor belt** (it bends down
    at 135 degrees like a baggage belt). **Move the mouse over a box** to collect it.
@@ -55,7 +58,8 @@ Other keys: **Esc** pause (volume, lights, screen shake, reset all progress, mai
 - **Weight:** every part weighs something, and so does the fuel (cola 0.5 kg per litre,
   rocket fuel 0.8 kg). A full rocket starts slow and gets faster as it burns its fuel.
 - **Push:** each engine pushes from its nozzle along the rocket. Mentos: +50% push for 3 s.
-- **Gravity** always pulls down: 9.81 on the ground, weaker higher up (never below 30%).
+- **Gravity** always pulls down: 7 m/s2 on the ground (a bit lighter than the real 9.81, so the
+  first flights are not too hard), weaker higher up (never below 30%).
 - **Air drag** = speed squared x how wide the rocket is to the air x nose shape x how thick the
   air is. The air halves about every 2,800 m, so you go faster and faster as you climb.
   Flying sideways is slow (more drag). Fins turn the rocket into the wind like an arrow.
@@ -134,15 +138,20 @@ Menu > Settings > **Dev Mode**, type the dev password, press Enter. In the game:
 - Debug messages are sorted into groups (Physics, Meteors, Factory, Research, Flight) that can
   be turned on and off in the dev tools.
 
-**F7 DEBUG MODE (how every script works):** every script, in groups like the folders (Core,
-Data, Rocket, Flight, World, Build, UI). Click one to see what it does, its live values (updated
-all the time, also while flying), its tests (RUN TESTS shows PASS / FAIL and why) and TRY IT
-buttons that make it do something you can see or hear. RUN ALL TESTS runs everything and shows
-the total. The tests never change your real save (they use a fresh test save). Also in the dev
-tools (F10). The tests are in `Assets/Scripts/Debug/ScriptTests.cs`.
+**F7 DEBUG MODE:** an inventory of the whole game with an experiment view.
+- Left: scrolling cards in two tabs. SCRIPTS = every script in groups like the folders (Core, Data,
+  Rocket, Flight, World, Build, UI). OBJECTS = every rocket part and every thing in the world
+  (factory, conveyor, launch pad, meteor, fireball, space dust, coin, bird, Mars, the Sun, ...).
+  Dot: green = tests passed, red = something failed, grey = not run yet.
+- Right: the experiment view of the card you click: HOW IT WORKS, LIVE values (update by
+  themselves, also while flying), TESTS (RUN TESTS shows PASS / FAIL and why) in a scrolling box,
+  and EXPERIMENT buttons (for example: make a part in the factory and watch the conveyor, light
+  previews, sounds, effects, the meteor demo).
+- RUN ALL TESTS checks everything and shows the total. The tests never change your real save.
+  The tests are in `Assets/Scripts/Debug/ScriptTests.cs` and `ObjectTests.cs`.
 
-**Recording the 5-10 second video:** open the Menu scene, press Play, turn on Dev Mode, press
-Play / Continue, press **F8**, then record the Game view with **Windows + Alt + R** (Xbox Game
+**Recording the 5-10 second video:** the easiest way: open `Assets/Scenes/ObstacleDemo.unity` and
+press Play (no dev mode needed). Or in the game: Dev Mode on, press **F8**. Then record the Game view with **Windows + Alt + R** (Xbox Game
 Bar; press it again to stop, the video goes to Videos/Captures) or with Unity's Recorder.
 
 ## Tools menu (Tools > Rocketee Man)
@@ -167,8 +176,9 @@ Bar; press it again to stop, the video goes to Videos/Captures) or with Unity's 
 | Flight | FlightDirector (one flight), MeteorField (noise map meteors), Meteor, SkyCoin |
 | World | Scenery (sky, layers, clouds, Mars, Sun, birds), Lighting, YardBuilder, YardGround, Factory, Conveyor, LaunchPad, PartPickup, YardPlayer, Interactable, CameraRig, Effects |
 | Build | BuildMode (grid, pipe tool) |
-| UI | GameUI, HudPanel (radar, mini map), BuildPanel, FactoryPanel (shop + tech tree), MapView, MusicWidget, MainMenu, UIKit, UIButtonFx |
-| Debug | DebugMode (the F7 screen), ScriptTests (every script: what it does, live values, tests, try-it buttons) |
+| UI | GameUI, GuidePanel (tutorial + keys), HudPanel (radar, mini map), BuildPanel, FactoryPanel (shop + tech tree), MapView, MusicWidget, MainMenu, UIKit, UIButtonFx |
+| Debug | DebugMode (the F7 inventory + experiment view), ScriptTests (every script), ObjectTests (every part and world object) |
+| Demo | ObstacleDemo (the class video scene: obstacles of different sizes moving in different directions) |
 
 ## Credits
 

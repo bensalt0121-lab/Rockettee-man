@@ -1,23 +1,24 @@
 /*********************************************************************************************
  * COMPONENT OF: none (editor only: the Tools > Rocketee Man menu)
- * REQUIRED DEPENDENCIES: RocketeeGame, MainMenu, ShopStand, LaunchPad, PartPickup, YardPlayer,
+ * REQUIRED DEPENDENCIES: RocketeeGame, MainMenu, Factory, LaunchPad, PartPickup, YardPlayer,
  *                        GameSave, RocketeeBuildSettings, the Menu and Play scenes
  * DESCRIPTION: Helpers for building the game in the editor:
  *              - Build Everything: builds the whole game into the scenes in one click.
- *                Play scene: Rocketee Game (its settings show in the Inspector), the shop, the
+ *                Play scene: Rocketee Game (its settings show in the Inspector), the factory, the
  *                launch pad, the starter parts and the player, as real objects you can see
  *                and move. Menu scene: the Main Menu. Also fixes the sprite import and the
  *                build scene list, then saves both scenes. Safe to run again: it only adds
- *                what is missing, and moves the shop, pad, parts and player to their spots
- *                (the shop right next to the launch pad).
+ *                what is missing, and moves the factory, pad, parts and player to their spots
+ *                (the factory right next to the launch pad).
  *              - Add Yard Objects To Scene: the same yard objects, only in the open scene.
  *              - Fix Pixel Art Import: makes all pictures in Resources/Sprites and
  *                Resources/UI sharp again (and the UI pictures stretchy).
  *              - Reset Saved Progress: deletes money, parts and best height.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.2
+ * VERSION: 1.3
  * VERSION 1.1: Added Build Everything.
  * VERSION 1.2: Always moves the yard objects to their spots, fixes the UI pictures too.
+ * VERSION 1.3: The factory instead of the shop, the bigger yard with lamps.
  *********************************************************************************************/
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -56,7 +57,7 @@ public static class RocketeeMenu
         // Play scene (left open so you can see the yard)
         Scene play = EditorSceneManager.OpenScene(RocketeeBuildSettings.PlayPath, OpenSceneMode.Single);
 
-        // Simple flat ground (32 tiles wide) with your sand tiles
+        // Big flat ground (96 tiles wide) with your sand tiles
         UnityEngine.Tilemaps.Tilemap ground = YardBuilder.Ground();
         if (ground != null)
             Undo.RegisterCompleteObjectUndo(ground, "Simple Yard");
@@ -64,18 +65,18 @@ public static class RocketeeMenu
 
         int playAdded = AddYardObjects(true);
 
-        // Moves the shop, pad, cacti, parts and player to their spots
+        // Moves the factory, pad, cacti, parts and player to their spots
         YardGround.Span(out float left, out float right);
         YardBuilder.PlaceYardObjects(left, right);
 
-        ShopStand shop = Object.FindAnyObjectByType<ShopStand>();
-        if (shop != null)
-            shop.FixSize();
+        Factory factory = Object.FindAnyObjectByType<Factory>();
+        if (factory != null)
+            factory.FixSize();
         LaunchPad pad = Object.FindAnyObjectByType<LaunchPad>();
         if (pad != null)
             pad.FixSize();
 
-        YardBuilder.Decorate(left, right, Stages.Get(0).decorations);
+        YardBuilder.Decorate(left, right, false);
 
         EditorSceneManager.MarkSceneDirty(play);
         EditorSceneManager.SaveScene(play);
@@ -116,9 +117,9 @@ public static class RocketeeMenu
             added++;
         }
 
-        if (Object.FindAnyObjectByType<ShopStand>() == null)
+        if (Object.FindAnyObjectByType<Factory>() == null)
         {
-            Undo.RegisterCreatedObjectUndo(ShopStand.Create(Mathf.Clamp(YardBuilder.ShopX, left + 1.5f, right - 1.5f)).gameObject, "Add Shop");
+            Undo.RegisterCreatedObjectUndo(Factory.Create(Mathf.Clamp(YardBuilder.FactoryX, left + 4f, right - 4f)).gameObject, "Add Factory");
             added++;
         }
 

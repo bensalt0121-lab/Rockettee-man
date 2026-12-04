@@ -1,6 +1,7 @@
 ROCKETEE MAN - ART AND SOUND CREDITS
 =====================================
-Every downloaded asset below is CC0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/).
+Every downloaded asset below is CC0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/),
+except the MUSIC (Kevin MacLeod, Creative Commons Attribution 4.0: see the MUSIC part at the end).
 CC0 does not require credit, but we list everyone anyway as a thank-you.
 
 
@@ -54,18 +55,26 @@ Drawn for this project (made with code, no outside source). Free to use:
                       one mirrored) with small craters / rocks added; both tile seamlessly left-right
     Yard (redrawn):   shop.png - same sign, awning and counter as before, now with legs, a base plank,
                       a ground shadow strip and two cola crates so it stands on the ground
+    Factory yard:     factory.png (rocket-parts factory with a sawtooth roof, chimney, lit windows,
+                      a "FACTORY" sign and a conveyor opening in the right wall), conveyor_flat.png,
+                      conveyor_slope.png, conveyor_end.png, delivery_box.png, lamp_post.png
+    Engine parts:     fuel_engine.png, fuel_tank.png, flame.png (exhaust flame pointing down)
+    Space rocks:      meteor_1.png, meteor_2.png, meteor_3.png, meteor_4.png, space_dust.png
     The "COLA" bottle is a made-up generic brand (no real logos).
 
 
 UI KIT  (Assets/Resources/UI)
 -----------------------------
 Drawn for this project (made with code, no outside source). Free to use:
-    ui_panel.png, ui_button.png, ui_button_down.png, ui_slot.png  (18x18 nine-slice pieces, 6 px border)
-    radar_screen.png
+    ui_panel.png, ui_button.png, ui_button_down.png, ui_slot.png, ui_bar.png
+        (smooth "cartoon" style, 96x96 nine-slice pieces, 32 px border on all sides)
+    Icons/  (64x64 smooth cartoon icons): coin, flask, gear, map, music, next, prev, rocket, wrench,
+        cart, lock, check, oxygen, fuel, heat, radar, star, factory, reset, skin
+    (the old pixel radar_screen.png was removed)
 
-font.ttf        <- Kenney Pixel.ttf            "Kenney Fonts" by Kenney (www.kenney.nl) - CC0
+font.ttf        <- Kenney Future.ttf           "Kenney Fonts" by Kenney (www.kenney.nl) - CC0
                    https://kenney.nl/assets/kenney-fonts
-                   (copied unchanged, only renamed)
+                   (copied unchanged, only renamed; it replaced the pixel font Kenney Pixel.ttf)
 
 
 SOUND EFFECTS  (Assets/Resources/Audio)
@@ -77,19 +86,12 @@ pickup.ogg      <- beltHandle1.ogg             "RPG Audio" by Kenney - CC0
 coin.ogg        <- handleCoins2.ogg            "RPG Audio" by Kenney - CC0
 buy.ogg         <- handleCoins.ogg             "RPG Audio" by Kenney - CC0
 error.ogg       <- dropLeather.ogg             "RPG Audio" by Kenney - CC0
-place.ogg       <- impactWood_light_000.ogg    "Impact Sounds" by Kenney - CC0   https://kenney.nl/assets/impact-sounds
-remove.ogg      <- card-slide-1.ogg            "Casino Audio" by Kenney - CC0    https://kenney.nl/assets/casino-audio
-click.ogg       <- switch_01.ogg               "100 CC0 SFX" by rubberduck - CC0
-                   https://opengameart.org/content/100-cc0-sfx
 spray_loop.ogg  <- loop_water_03.ogg           "40 CC0 water / splash / slime SFX" by rubberduck - CC0
                    https://opengameart.org/content/40-cc0-water-splash-slime-sfx
-hit.ogg         <- bfh1_rock_breaking_03.ogg   "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
 fall.ogg        <- bfh1_falling_04.ogg         "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
                    https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
 crate_break.ogg <- wood_breaking_01.ogg        "100 CC0 metal and wood SFX" by rubberduck - CC0
                    https://opengameart.org/content/100-cc0-metal-and-wood-sfx
-explosion.ogg   <- cannon_02.ogg               "25 CC0 bang / firework SFX" by rubberduck - CC0
-                   https://opengameart.org/content/25-cc0-bang-firework-sfx
 win.ogg         <- Well Done CCBY3.ogg         "Well Done" (people clapping) by qubodup - CC0
                    https://opengameart.org/content/well-done
                    (the file name still says CCBY3, but the page licence is now CC0)
@@ -122,9 +124,90 @@ hiss.ogg        <- sfx100v2_air_01.ogg         "100 CC0 SFX #2" by rubberduck - 
 beep.ogg        <- Phone/Phone2.wav            "202 More Sound Effects" (recorded at home) by OwlishMedia - CC0
                    https://opengameart.org/content/202-more-sound-effects
 
+The seven sounds below are also real recordings (no synthesized sounds). They were trimmed, faded
+in/out and normalized; the two *_loop files were cut and cross-faded so their end flows into their start.
+click.ogg       <- click1.wav                  "87 Clickety Clips" by OwlishMedia - CC0
+                   https://opengameart.org/content/87-clickety-clips
+                   (replaces the old click, switch_01.ogg from "100 CC0 SFX" by rubberduck)
+engine_loop.ogg <- sfx100v2_loop_machine_04.ogg  "100 CC0 SFX #2" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx-2
+conveyor_loop.ogg <- machine_08.ogg            "30 CC0 SFX loops" by rubberduck - CC0
+                   https://opengameart.org/content/30-cc0-sfx-loops
+bell.ogg        <- bell_01.ogg                 "100 CC0 SFX" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx
+whoosh.ogg      <- swosh-29.flac               "Swish - bamboo stick weapon swhoshes" by qubodup - CC0
+                   https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+impact_big.ogg  <- sfx100v2_metal_hit_01.ogg   "100 CC0 SFX #2" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx-2
+cash.ogg        <- three real recordings layered into one "ka-ching" (no cash register recording
+                   with a CC0 licence was found):
+                   switch_02.ogg + bell_02.ogg  "100 CC0 SFX" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx
+                   pickup_coins.wav             "Various Sound Effects" by laleksic - CC0
+                   https://opengameart.org/content/various-sound-effects
 
-MUSIC  (Assets/Resources/Audio)
+The fifteen sounds below were added in the "better sound" update. They are all real recordings
+(no synthesized sounds). They were only trimmed, faded in/out, made mono and normalized (the four
+steps and the three coins were set to the same loudness); rumble_loop.ogg was cut and cross-faded so
+its end flows into its start. explosion, hit, place and remove replace the older sounds of the same name.
+step_1.ogg      <- footstep_snow_000.ogg       "Impact Sounds" by Kenney - CC0   https://kenney.nl/assets/impact-sounds
+step_2.ogg      <- footstep_snow_001.ogg       "Impact Sounds" by Kenney - CC0
+step_3.ogg      <- footstep_snow_003.ogg       "Impact Sounds" by Kenney - CC0
+step_4.ogg      <- footstep_snow_004.ogg       "Impact Sounds" by Kenney - CC0
+                   (crunchy steps in snow, they sound like dry sand)
+land.ogg        <- jumpland.wav                "Jump Landing Sound" by MentalSanityOff (submitted by qubodup) - CC0
+                   https://opengameart.org/content/jump-landing-sound
+ignition.ogg    <- LEGIT_FIR_Fire_Staff 1-Audio.wav  "Fire Staff Sound Effects" by LEGIT Audio - CC0
+                   https://opengameart.org/content/fire-staff-sound-effects
+rumble_loop.ogg <- underwater_or_space_engine.ogg  "underwater or space engine rumble" by gmason - CC0
+                   https://opengameart.org/content/underwater-or-space-engine-rumble
+                   (a recording of the sea on a windy day; the author filtered it so only the low rumble is left)
+explosion.ogg   <- ExplosionMetal.wav          "Tiny Naval Battle Sounds Set" by qubodup - CC0
+                   https://opengameart.org/content/tiny-naval-battle-sounds-set
+                   (made from public domain recordings; replaces the old explosion, cannon_02.ogg from
+                    "25 CC0 bang / firework SFX" by rubberduck)
+hit.ogg         <- bfh1_metal_hit_04.ogg       "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
+                   https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+                   (replaces the old hit, bfh1_rock_breaking_03.ogg from the same pack)
+place.ogg       <- switch23.ogg                "UI Audio" by Kenney - CC0        https://kenney.nl/assets/ui-audio
+                   (replaces the old place, impactWood_light_000.ogg from "Impact Sounds" by Kenney)
+remove.ogg      <- vial-glass-round-uncork-01.wav  "Fantasy Accessory SFX Library" by Vehicle (Jan Schupke) - CC0
+                   https://opengameart.org/content/fantasy-accessory-sfx-library
+                   (a cork popping out of a glass vial; replaces the old remove, card-slide-1.ogg from
+                    "Casino Audio" by Kenney)
+hover.ogg       <- rollover2.ogg               "UI Audio" by Kenney - CC0        https://kenney.nl/assets/ui-audio
+coin_1.ogg      <- Money/Money_02.wav          "202 More Sound Effects" (recorded at home) by OwlishMedia - CC0
+                   https://opengameart.org/content/202-more-sound-effects
+coin_2.ogg      <- coinflip-01.wav             "Fantasy Accessory SFX Library" by Vehicle (Jan Schupke) - CC0
+                   https://opengameart.org/content/fantasy-accessory-sfx-library
+coin_3.ogg      <- coin_drop.flac              "Coin Drop" (a coin dropped on a table) by Vinrax - CC0
+                   https://opengameart.org/content/coin-drop
+
+
+MUSIC  (Assets/Resources/Music)
 -------------------------------
-music.ogg       "Bartender" by TAD, from "lofi Compilation" - CC0 (about 4 min 06 s)
-                https://opengameart.org/content/lofi-compilation
-                Converted from MP3 to OGG and the silence at the very start/end trimmed so it loops cleanly.
+These songs are NOT CC0: they are free to use with credit (Creative Commons Attribution 4.0).
+Downloaded unchanged from https://incompetech.com (Kevin MacLeod's own site), only renamed.
+
+1 Monkeys Spinning Monkeys.mp3
+    "Monkeys Spinning Monkeys" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+2 Sneaky Snitch.mp3
+    "Sneaky Snitch" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+3 Fluffing a Duck.mp3
+    "Fluffing a Duck" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+4 Carefree.mp3
+    "Carefree" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+5 Pixel Peeker Polka - faster.mp3
+    "Pixel Peeker Polka - faster" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+
+(The old song "Bartender" by TAD was removed.)

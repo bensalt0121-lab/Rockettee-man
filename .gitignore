@@ -73,3 +73,15 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Unity Version Control (Plastic SCM) files: this project uses GitHub instead.
+# Unity changes these every time you press Play, so they kept showing up as changes.
+.plastic/
+ignore.conf
+
+# Visual Studio solution files (Unity makes them again by itself)
+*.slnx
+
+# Scenes Unity saves after a crash
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta

@@ -95,6 +95,14 @@ public class GameSave
         return save;
     }
 
+    // A brand new save that is NOT stored (used by the debug mode tests)
+    public static GameSave Fresh()
+    {
+        GameSave save = new GameSave();
+        save.FixUp();
+        return save;
+    }
+
     public static void Delete()
     {
         PlayerPrefs.DeleteKey(SaveKey);

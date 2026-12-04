@@ -152,7 +152,7 @@ public class RocketPart : MonoBehaviour
             return;
         }
 
-        Sfx.Play("hit", 0.8f);
+        Sfx.PlayAt("hit", transform.position, 0.8f);
         if (Info.type == PartType.Seat)
             game.UI.Say(HitsLeft == 1 ? "Your seat got hit! One more hit and you crash!" : "Your seat got hit! " + HitsLeft + " hits left.", 2.5f);
     }
@@ -167,7 +167,7 @@ public class RocketPart : MonoBehaviour
 
         bool wooden = Info.type == PartType.Crate || Info.type == PartType.Fin || Info.type == PartType.Nose
             || Info.type == PartType.Wing || Info.type == PartType.BigWing || Info.type == PartType.BigNose;
-        Sfx.Play(wooden ? "crate_break" : Sfx.Get("metal_hit") != null ? "metal_hit" : "explosion", 0.8f);
+        Sfx.PlayAt(wooden ? "crate_break" : Sfx.Has("metal_hit") ? "metal_hit" : "explosion", transform.position, 0.8f);
         if (RocketeeGame.Instance != null)
             RocketeeGame.Instance.Effects.Burst(transform.position, Info.color, 10 + 6 * Info.width * Info.height);
 

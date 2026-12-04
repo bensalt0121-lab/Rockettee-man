@@ -23,6 +23,7 @@ public class GameUI : MonoBehaviour
     public FactoryPanel Factory { get; private set; }
     public MapView Map { get; private set; }
     public MusicWidget Music { get; private set; }
+    public DebugMode Debugger { get; private set; }
 
     private RocketeeGame game;
     private RectTransform root;
@@ -299,6 +300,8 @@ public class GameUI : MonoBehaviour
         BuildPausePanel();
         BuildDevPanel();
         BuildDebugBox();
+        Debugger = gameObject.AddComponent<DebugMode>();
+        Debugger.Setup(game);
     }
 
     void BuildBanner()
@@ -456,13 +459,14 @@ public class GameUI : MonoBehaviour
             ("Teleport 95 km", () => game.DevTeleport(95000f)),
             ("TEACHER DEMO (F8)", () => { if (game.Demo) game.StopDemo(); else game.StartDemo(); }),
             ("Dev info (F9)", ToggleDebugInfo),
+            ("DEBUG MODE (F7)", () => Debugger.Toggle()),
         };
 
         for (int i = 0; i < tools.Length; i++)
         {
             int column = i % 2;
             int row = i / 2;
-            Button button = UIKit.Button(panel, tools[i].label, i == 12 ? UIKit.Gold : UIKit.Purple, tools[i].action, 15);
+            Button button = UIKit.Button(panel, tools[i].label, i == 12 || i == 14 ? UIKit.Gold : UIKit.Purple, tools[i].action, 15);
             float x = 16f + column * 218f;
             float y = -52f - row * 44f;
             UIKit.Place((RectTransform)button.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, y - 38f), new Vector2(x + 210f, y));

@@ -1,13 +1,15 @@
 /*********************************************************************************************
  * COMPONENT OF: Music (made by the game, kept between the Menu and Play scenes)
- * REQUIRED DEPENDENCIES: Assets/Resources/Audio/music.ogg, songs in Assets/Resources/Music
- * DESCRIPTION: Plays the music. The first song is the chill song the game came with; every
- *              song you put in Assets/Resources/Music (.ogg, .mp3 or .wav) is added after it,
- *              sorted by file name. The music box in the bottom right corner of the screen
- *              switches songs (< and >). When a song ends the next one starts.
+ * REQUIRED DEPENDENCIES: songs in Assets/Resources/Music (.ogg, .mp3 or .wav)
+ * DESCRIPTION: Plays the music: every song in Assets/Resources/Music, sorted by file name (a
+ *              number at the start of the name sets the order and is not shown). The music box
+ *              in the bottom right corner of the screen switches songs (< and >). When a song
+ *              ends the next one starts. The songs are happy Kevin MacLeod tracks (CC BY 4.0,
+ *              see CREDITS.txt).
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.0
+ * VERSION: 2.1
  * VERSION 2.0: More than one song, next/previous, remembers the song you picked.
+ * VERSION 2.1: Only the songs in the Music folder; the number at the start of a name is hidden.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -40,8 +42,12 @@ public class MusicPlayer : MonoBehaviour
         {
             if (instance == null || instance.songs.Count == 0)
                 return "No music";
-            AudioClip clip = instance.songs[instance.current];
-            return clip.name == "music" ? "Bartender (TAD)" : clip.name;
+            // "1 Monkeys Spinning Monkeys" -> "Monkeys Spinning Monkeys"
+            string name = instance.songs[instance.current].name;
+            int start = 0;
+            while (start < name.Length && (char.IsDigit(name[start]) || name[start] == ' ' || name[start] == '_' || name[start] == '-'))
+                start++;
+            return start < name.Length ? name.Substring(start) : name;
         }
     }
 
@@ -50,10 +56,6 @@ public class MusicPlayer : MonoBehaviour
 
     void Awake()
     {
-        AudioClip first = Sfx.Get("music");
-        if (first != null)
-            songs.Add(first);
-
         List<AudioClip> added = new List<AudioClip>(Resources.LoadAll<AudioClip>("Music"));
         added.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         foreach (AudioClip clip in added)

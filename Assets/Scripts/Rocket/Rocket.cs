@@ -81,6 +81,9 @@ public class Rocket : MonoBehaviour
     private AudioSource windLoop;
     private AudioSource fireLoop;
     private AudioSource hissLoop;
+    private AudioSource rumbleLoop;
+    private bool wasFiring;
+    private float quietTime;
     private float tiltInput;
     private bool sprayHeld;
     private bool mentosPressed;
@@ -116,15 +119,20 @@ public class Rocket : MonoBehaviour
         windLoop = MakeLoop("wind_loop");
         fireLoop = MakeLoop("fire_loop");
         hissLoop = MakeLoop("hiss");
+        rumbleLoop = MakeLoop("rumble_loop");
 
         castFilter = new ContactFilter2D();
         castFilter.useTriggers = true;
         castFilter.SetLayerMask(Physics2D.AllLayers);
     }
 
+    // Each loop has its own object and muffle filter (sound is muffled in thin air and space)
     AudioSource MakeLoop(string clip)
     {
-        AudioSource source = gameObject.AddComponent<AudioSource>();
+        GameObject go = new GameObject("Sound - " + clip);
+        go.transform.SetParent(transform, false);
+        AudioSource source = go.AddComponent<AudioSource>();
+        go.AddComponent<AudioLowPassFilter>().cutoffFrequency = 22000f;
         source.clip = Sfx.Get(clip);
         source.loop = true;
         source.playOnAwake = false;
@@ -563,10 +571,35 @@ public class Rocket : MonoBehaviour
                 fuel |= part.Info.fuel == FuelKind.Rocket;
             }
         }
-        SetLoop(sprayLoop, cola && Flying ? 0.55f * sound : 0f, 10f);
-        SetLoop(engineLoop, fuel && Flying ? 0.7f * sound : 0f, 6f);
-        // Wind: loud in thick air, quiet in space
         float air = World.AirDensity(Height);
+
+        // Ignition: a roar when the engines start (again)
+        bool firing = (cola || fuel) && Flying;
+        if (firing && !wasFiring && quietTime > 0.6f)
+            Sfx.PlayAt(Sfx.Has("ignition") ? "ignition" : "launch", Center, fuel ? 1f : 0.6f);
+        quietTime = firing ? 0f : quietTime + Time.deltaTime;
+        wasFiring = firing;
+
+        // The engines roar higher and louder the harder they push (for their weight)
+        float push = Mass > 0f ? Mathf.Clamp01(ThrustNow / (Mass * World.Gravity * 3f)) : 0f;
+        engineLoop.pitch = Mathf.Lerp(engineLoop.pitch, 0.85f + push * 0.35f + (MentosActive ? 0.1f : 0f), Time.deltaTime * 4f);
+        sprayLoop.pitch = MentosActive ? 1.15f : 1f;
+        SetLoop(sprayLoop, cola && Flying ? 0.55f * sound : 0f, 10f);
+        SetLoop(engineLoop, fuel && Flying ? (0.5f + push * 0.35f) * sound : 0f, 6f);
+        SetLoop(rumbleLoop, fuel && Flying ? (0.3f + push * 0.5f) * sound : 0f, 4f);
+
+        // Thin air and space muffle the sounds (you still hear your own rocket through the seat)
+        float muffle = Flying ? 1f - Mathf.Clamp01(air * 1.5f) : 0f;
+        Sfx.Muffle = muffle;
+        float cutoff = Mathf.Lerp(22000f, 1500f, muffle);
+        foreach (AudioSource loop in new[] { sprayLoop, engineLoop, rumbleLoop, fireLoop, hissLoop })
+        {
+            AudioLowPassFilter filter = loop.GetComponent<AudioLowPassFilter>();
+            if (filter != null)
+                filter.cutoffFrequency = cutoff;
+        }
+
+        // Wind: loud in thick air, quiet in space
         SetLoop(windLoop, Flying ? Mathf.Clamp01(Speed / 60f) * Mathf.Clamp01(air * 3f) * sound : 0f, 0.8f);
         SetLoop(fireLoop, Flying && !Crashed ? Heat * 0.8f * sound : 0f, 1f);
         SetLoop(hissLoop, NitroActive && Flying ? 0.5f * sound : 0f, 6f);
@@ -583,7 +616,10 @@ public class Rocket : MonoBehaviour
 
     void StopSounds()
     {
-        foreach (AudioSource source in new[] { sprayLoop, engineLoop, windLoop, fireLoop, hissLoop })
+        Sfx.Muffle = 0f;
+        wasFiring = false;
+        quietTime = 1f;
+        foreach (AudioSource source in new[] { sprayLoop, engineLoop, windLoop, fireLoop, hissLoop, rumbleLoop })
         {
             source.volume = 0f;
             if (source.isPlaying)

@@ -111,14 +111,14 @@ public class Meteor : MonoBehaviour
         {
             part.TakeHit(game.crushDamage);
             game.UI.Say("CRUSHED IT!", 0.8f);
-            Sfx.Play(Sfx.Get("crush") != null ? "crush" : "crate_break", 0.8f);
+            Sfx.PlayAt(Sfx.Has("crush") ? "crush" : "crate_break", transform.position, 0.8f);
         }
         else
         {
             part.TakeHit(rock.Damage);
             if (game != null && rock.kind != HazardKind.Dust)
                 rocket.SlowDown(game.slowdownPerSize * rock.size);
-            Sfx.Play(rock.size >= 2.5f && Sfx.Get("impact_big") != null ? "impact_big" : rock.kind == HazardKind.Fireball ? "explosion" : "hit", rock.kind == HazardKind.Dust ? 0.4f : 0.9f);
+            Sfx.PlayAt(rock.size >= 2.5f && Sfx.Has("impact_big") ? "impact_big" : rock.kind == HazardKind.Fireball ? "explosion" : "hit", transform.position, rock.kind == HazardKind.Dust ? 0.4f : 0.9f);
         }
 
         if (game != null)

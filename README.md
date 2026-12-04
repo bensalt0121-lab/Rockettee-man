@@ -101,16 +101,31 @@ Zapper, Heat Shield, Ice Box. All numbers are in `Assets/Scripts/Data/PartCatalo
 - Settings > Lights & glow turns them off on slow computers.
 - The UI is a smooth cartoon style; the game world is pixel art.
 
+## Sound
+
+All sound effects are real recordings (CC0). To make them feel better:
+- every sound plays a tiny bit higher or lower each time, and some have variants (three coin
+  clinks, four footsteps) picked at random, so nothing sounds robotic
+- a mix table keeps loud and quiet sounds balanced; the same sound can't pile up
+- sounds are panned left or right to where they happen on the screen
+- the rocket's engines roar higher and louder the harder they push, with a deep rumble under
+  real engines and an ignition blast when you start firing
+- in thin air and space everything gets muffled (you only hear your rocket through the seat)
+- footsteps and a landing thud in the yard, a soft tick when the mouse goes over a button
+
 ## Music
 
 The music box in the bottom right corner switches songs (< >). Put your own songs (.ogg, .mp3
-or .wav) in `Assets/Resources/Music`; they play after the game's own song, sorted by name.
+or .wav) in `Assets/Resources/Music`; they play sorted by name (a number at the start sets the
+order). Now: five happy Kevin MacLeod songs (CC BY 4.0, credited in CREDITS.txt): Monkeys
+Spinning Monkeys, Sneaky Snitch, Fluffing a Duck, Carefree, Pixel Peeker Polka (faster).
 
 ## Dev mode (and the teacher demo)
 
 Menu > Settings > **Dev Mode**, type the dev password, press Enter. In the game:
 - **F10** dev tools: money, research everything, parts, max upgrades, finish orders now,
   god mode, infinite fuel, teleport to 4 / 10 / 20 / 95 km, log groups on/off.
+- **F7** debug mode: every script with its tests (see below).
 - **F9** dev info: FPS, height, speed, mass, thrust, drag, gravity, air, how many meteors are
   made and drawn, the noise map settings.
 - **F8 TEACHER DEMO:** the rocket floats in space and meteors of different sizes move around it
@@ -118,6 +133,13 @@ Menu > Settings > **Dev Mode**, type the dev password, press Enter. In the game:
   directions" video). F8 or Esc stops it.
 - Debug messages are sorted into groups (Physics, Meteors, Factory, Research, Flight) that can
   be turned on and off in the dev tools.
+
+**F7 DEBUG MODE (how every script works):** every script, in groups like the folders (Core,
+Data, Rocket, Flight, World, Build, UI). Click one to see what it does, its live values (updated
+all the time, also while flying), its tests (RUN TESTS shows PASS / FAIL and why) and TRY IT
+buttons that make it do something you can see or hear. RUN ALL TESTS runs everything and shows
+the total. The tests never change your real save (they use a fresh test save). Also in the dev
+tools (F10). The tests are in `Assets/Scripts/Debug/ScriptTests.cs`.
 
 **Recording the 5-10 second video:** open the Menu scene, press Play, turn on Dev Mode, press
 Play / Continue, press **F8**, then record the Game view with **Windows + Alt + R** (Xbox Game
@@ -139,13 +161,14 @@ Bar; press it again to stop, the video goes to Videos/Captures) or with Unity's 
 
 | Folder | Scripts |
 | --- | --- |
-| Core | RocketeeGame (the boss), GameSave, Settings, SceneBoot, Sfx, MusicPlayer, SpriteLib, DevLog |
+| Core | RocketeeGame (the boss), GameSave, Settings, SceneBoot, Sfx (sound mixing), MusicPlayer, SpriteLib, DevLog |
 | Data | World (heights, gravity, air, colors), PartCatalog (parts, upgrades), Research (tech tree) |
 | Rocket | Rocket (physics, fuel, pipes, oxygen, heat), RocketPart |
 | Flight | FlightDirector (one flight), MeteorField (noise map meteors), Meteor, SkyCoin |
 | World | Scenery (sky, layers, clouds, Mars, Sun, birds), Lighting, YardBuilder, YardGround, Factory, Conveyor, LaunchPad, PartPickup, YardPlayer, Interactable, CameraRig, Effects |
 | Build | BuildMode (grid, pipe tool) |
 | UI | GameUI, HudPanel (radar, mini map), BuildPanel, FactoryPanel (shop + tech tree), MapView, MusicWidget, MainMenu, UIKit, UIButtonFx |
+| Debug | DebugMode (the F7 screen), ScriptTests (every script: what it does, live values, tests, try-it buttons) |
 
 ## Credits
 

@@ -6,7 +6,8 @@
  *              shop or the launch pad, F climbs into the rocket. When you sit in the rocket
  *              the player is hidden and the pilot is drawn in the seat instead.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Footsteps and a landing sound.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,7 +17,6 @@ public class YardPlayer : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed = 5f;
-    // A bit higher than before so you can reach the floating platforms
     public float jumpPower = 12.5f;
     public float gravityScale = 3f;
     // You can still jump this long after running off an edge
@@ -36,6 +36,9 @@ public class YardPlayer : MonoBehaviour
     private float coyoteTimer;
     private float animTimer;
     private bool grounded;
+    private bool wasGrounded = true;
+    private float lastFallSpeed;
+    private float stepTimer;
     private readonly List<Collider2D> hits = new List<Collider2D>();
     private ContactFilter2D solidOnly;
 
@@ -95,6 +98,7 @@ public class YardPlayer : MonoBehaviour
         }
 
         CheckGround();
+        PlayFootsteps(canControl);
 
         if (canControl && keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame) && coyoteTimer > 0f)
         {
@@ -107,6 +111,28 @@ public class YardPlayer : MonoBehaviour
             CheckInteract(game, keyboard);
 
         Animate();
+    }
+
+    // Footsteps while running on the ground, and a thud when you land from a jump
+    void PlayFootsteps(bool canControl)
+    {
+        if (grounded && !wasGrounded && lastFallSpeed < -4f && !Hidden)
+            Sfx.PlayAt("land", transform.position, 0.8f);
+        if (grounded && canControl && moveInput != 0f)
+        {
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                stepTimer = 0.3f;
+                Sfx.PlayAt("step", transform.position, 1f);
+            }
+        }
+        else
+        {
+            stepTimer = 0.05f;
+        }
+        wasGrounded = grounded;
+        lastFallSpeed = body.linearVelocity.y;
     }
 
     void FixedUpdate()

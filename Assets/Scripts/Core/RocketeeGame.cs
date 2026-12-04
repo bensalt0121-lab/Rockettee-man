@@ -162,6 +162,8 @@ public class RocketeeGame : MonoBehaviour
                 UI.ToggleDevPanel();
             if (keyboard.f9Key.wasPressedThisFrame)
                 UI.ToggleDebugInfo();
+            if (keyboard.f7Key.wasPressedThisFrame)
+                UI.Debugger.Toggle();
             if (keyboard.f8Key.wasPressedThisFrame)
             {
                 if (Demo)
@@ -655,6 +657,14 @@ public class RocketeeGame : MonoBehaviour
         if (State == GameState.Yard)
             Rocket.Rebuild(Data, false);
         UI.Say("DEV: all upgrades maxed", 1.5f);
+    }
+
+    // Debug mode: a free Cola made in 3 seconds, to watch the factory and the conveyor work
+    public void DebugFreeOrder()
+    {
+        Data.orders.Add(new Order { upgrade = false, id = (int)PartType.Cola, timeLeft = 3f, makeTime = 3f });
+        UI.Say("DEBUG: a free Cola is being made (3 s)", 2f);
+        UI.RefreshFactory();
     }
 
     public void DevFinishFactory()

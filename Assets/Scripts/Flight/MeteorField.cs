@@ -6,6 +6,7 @@
  *                chunk a Perlin noise value is read every 20 m and scaled to 0..1 inside the chunk.
  *                Every spot where the value is 0.05 or less gets a meteor, so meteors come in
  *                little clusters (the low spots of the noise) with lots of empty space between.
+ *                Squares with no really low spot (lowest raw value above 0.3) stay empty.
  *                The same spots every flight, so you can learn the way with the radar and map.
  *              - Every rock has a random size, drifts in a random direction and spins.
  *              - The rocks are only data. Just the ones near the camera are drawn and can hit you
@@ -58,6 +59,8 @@ public class MeteorField : MonoBehaviour
     // Noise value (0..1 inside a chunk) at or below which a meteor is made
     public const float Threshold = 0.05f;
     public const float NoiseScale = 0.0045f;
+    // Squares whose lowest raw noise value is above this stay empty (more space between meteors)
+    public const float EmptyAbove = 0.3f;
     // Only rocks this close to the camera are drawn
     public float renderDistance = 70f;
     public int maxViews = 120;
@@ -178,6 +181,10 @@ public class MeteorField : MonoBehaviour
                 max = Mathf.Max(max, value);
             }
         }
+
+        // A square whose lowest noise is still high has no low spots at all: empty space
+        if (min > EmptyAbove)
+            return rocks;
 
         // The same random numbers for this chunk every time
         Random.State saved = Random.state;

@@ -466,7 +466,7 @@ public class MainMenu : MonoBehaviour
         TextAsset file = Resources.Load<TextAsset>("CREDITS");
         string text = "<b>ROCKETEE MAN</b>\nA game by Ben Xiao for game design class (theme: Sprite Fly),\nmade with help from Claude (AI coding assistant).\n\n" +
             "Art, sounds and fonts: free CC0 packs from Kenney (kenney.nl) and OpenGameArt.org, plus pixel art drawn for this game.\n" +
-            "Music: \"Bartender\" by TAD (CC0).\n\n" + (file != null ? file.text : "");
+            "Music by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0:\n\"Monkeys Spinning Monkeys\", \"Sneaky Snitch\", \"Fluffing a Duck\", \"Carefree\", \"Pixel Peeker Polka - faster\".\n\n" + (file != null ? file.text : "");
         Text label = UIKit.Label(viewport, text, 15, TextAnchor.UpperLeft, Color.white);
         RectTransform content = label.rectTransform;
         content.anchorMin = new Vector2(0f, 1f);

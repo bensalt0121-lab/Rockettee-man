@@ -1,6 +1,7 @@
 ROCKETEE MAN - ART AND SOUND CREDITS
 =====================================
-Every downloaded asset below is CC0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/).
+Every downloaded asset below is CC0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/),
+except the MUSIC (Kevin MacLeod, Creative Commons Attribution 4.0: see the MUSIC part at the end).
 CC0 does not require credit, but we list everyone anyway as a thank-you.
 
 
@@ -151,8 +152,30 @@ cash.ogg        <- three real recordings layered into one "ka-ching" (no cash re
                    https://opengameart.org/content/various-sound-effects
 
 
-MUSIC  (Assets/Resources/Audio)
+MUSIC  (Assets/Resources/Music)
 -------------------------------
-music.ogg       "Bartender" by TAD, from "lofi Compilation" - CC0 (about 4 min 06 s)
-                https://opengameart.org/content/lofi-compilation
-                Converted from MP3 to OGG and the silence at the very start/end trimmed so it loops cleanly.
+These songs are NOT CC0: they are free to use with credit (Creative Commons Attribution 4.0).
+Downloaded unchanged from https://incompetech.com (Kevin MacLeod's own site), only renamed.
+
+1 Monkeys Spinning Monkeys.mp3
+    "Monkeys Spinning Monkeys" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+2 Sneaky Snitch.mp3
+    "Sneaky Snitch" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+3 Fluffing a Duck.mp3
+    "Fluffing a Duck" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+4 Carefree.mp3
+    "Carefree" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+5 Pixel Peeker Polka - faster.mp3
+    "Pixel Peeker Polka - faster" Kevin MacLeod (incompetech.com)
+    Licensed under Creative Commons: By Attribution 4.0 License
+    http://creativecommons.org/licenses/by/4.0/
+
+(The old song "Bartender" by TAD was removed.)

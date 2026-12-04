@@ -9,6 +9,7 @@
  *                filter) with a 32 pixel border so windows and buttons stretch without
  *                stretching their round corners (9-slice). Icons (UI/Icons) get no border.
  *              - The UI font is imported smooth.
+ *              - Songs in Assets/Resources/Music stream from the file (less memory).
  * AUTHOR: Ben Xiao (written with Claude)
  * VERSION: 2.0
  * VERSION 1.1: UI pictures (9-slice border) and the pixel font.
@@ -25,7 +26,7 @@ public class RocketeeSpriteImport : AssetPostprocessor
     public const int UIBorder = 32;
 
     // Changing this number makes Unity import the pictures again with these settings
-    public override uint GetVersion() => 2;
+    public override uint GetVersion() => 3;
 
     void OnPreprocessTexture()
     {
@@ -71,4 +72,22 @@ public class RocketeeSpriteImport : AssetPostprocessor
         font.fontRenderingMode = FontRenderingMode.Smooth;
         font.fontTextureCase = FontTextureCase.Dynamic;
     }
+
+    // Songs in Assets/Resources/Music are long: they are played straight from the file
+    // (streaming) instead of being unpacked into memory, which would take about 30 MB each
+    void OnPreprocessAudio()
+    {
+        string path = assetPath.Replace('\\', '/');
+        if (!path.StartsWith(MusicFolder))
+            return;
+        AudioImporter importer = (AudioImporter)assetImporter;
+        AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+        settings.loadType = AudioClipLoadType.Streaming;
+        settings.compressionFormat = AudioCompressionFormat.Vorbis;
+        settings.quality = 0.6f;
+        importer.defaultSampleSettings = settings;
+        importer.loadInBackground = true;
+    }
+
+    public const string MusicFolder = "Assets/Resources/Music/";
 }

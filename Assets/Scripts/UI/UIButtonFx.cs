@@ -34,7 +34,13 @@ public class UIButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    public void OnPointerEnter(PointerEventData eventData) { over = true; Refresh(); }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        over = true;
+        Refresh();
+        if (button == null || button.interactable)
+            Sfx.Play("hover");
+    }
     public void OnPointerExit(PointerEventData eventData) { over = false; down = false; Refresh(); }
     public void OnPointerDown(PointerEventData eventData) { down = true; Refresh(); }
     public void OnPointerUp(PointerEventData eventData) { down = false; Refresh(); }

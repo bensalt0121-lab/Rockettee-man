@@ -435,7 +435,7 @@ public class Scenery : MonoBehaviour
         critter.velocity = rocket.Body.linearVelocity * 0.35f + away.normalized * 7f + Vector2.up * 3f;
         critter.look.sprite = critter.a;
         game.Effects.Feathers(position, rocket.Body.linearVelocity * 0.25f, 8);
-        Sfx.Play(Sfx.Get("bird") != null ? "bird" : "pickup", 0.8f);
+        Sfx.PlayAt(Sfx.Has("bird") ? "bird" : "pickup", position, 0.8f);
     }
 
     static float DistanceToSegment(Vector2 point, Vector2 a, Vector2 b)

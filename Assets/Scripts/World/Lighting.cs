@@ -19,6 +19,9 @@ using UnityEngine.Rendering.Universal;
 public class Lighting : MonoBehaviour
 {
     public Light2D Global { get; private set; }
+    // Debug mode: shows the light of this height for a few seconds instead of the real one
+    public float PreviewHeight { get; private set; } = -1f;
+    private float previewUntil;
 
     private Volume volume;
     private Bloom bloom;
@@ -91,9 +94,17 @@ public class Lighting : MonoBehaviour
     {
         if (Global == null)
             return;
+        if (Time.unscaledTime < previewUntil)
+            height = PreviewHeight;
         World.LightAt(height, out Color color, out float intensity);
         Global.color = color;
         Global.intensity = intensity;
+    }
+
+    public void Preview(float height, float seconds)
+    {
+        PreviewHeight = height;
+        previewUntil = Time.unscaledTime + seconds;
     }
 
     // A round light on something (lamps, windows, the Sun). Only with Lights on.

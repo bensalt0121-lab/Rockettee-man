@@ -54,18 +54,26 @@ Drawn for this project (made with code, no outside source). Free to use:
                       one mirrored) with small craters / rocks added; both tile seamlessly left-right
     Yard (redrawn):   shop.png - same sign, awning and counter as before, now with legs, a base plank,
                       a ground shadow strip and two cola crates so it stands on the ground
+    Factory yard:     factory.png (rocket-parts factory with a sawtooth roof, chimney, lit windows,
+                      a "FACTORY" sign and a conveyor opening in the right wall), conveyor_flat.png,
+                      conveyor_slope.png, conveyor_end.png, delivery_box.png, lamp_post.png
+    Engine parts:     fuel_engine.png, fuel_tank.png, flame.png (exhaust flame pointing down)
+    Space rocks:      meteor_1.png, meteor_2.png, meteor_3.png, meteor_4.png, space_dust.png
     The "COLA" bottle is a made-up generic brand (no real logos).
 
 
 UI KIT  (Assets/Resources/UI)
 -----------------------------
 Drawn for this project (made with code, no outside source). Free to use:
-    ui_panel.png, ui_button.png, ui_button_down.png, ui_slot.png  (18x18 nine-slice pieces, 6 px border)
-    radar_screen.png
+    ui_panel.png, ui_button.png, ui_button_down.png, ui_slot.png, ui_bar.png
+        (smooth "cartoon" style, 96x96 nine-slice pieces, 32 px border on all sides)
+    Icons/  (64x64 smooth cartoon icons): coin, flask, gear, map, music, next, prev, rocket, wrench,
+        cart, lock, check, oxygen, fuel, heat, radar, star, factory, reset, skin
+    (the old pixel radar_screen.png was removed)
 
-font.ttf        <- Kenney Pixel.ttf            "Kenney Fonts" by Kenney (www.kenney.nl) - CC0
+font.ttf        <- Kenney Future.ttf           "Kenney Fonts" by Kenney (www.kenney.nl) - CC0
                    https://kenney.nl/assets/kenney-fonts
-                   (copied unchanged, only renamed)
+                   (copied unchanged, only renamed; it replaced the pixel font Kenney Pixel.ttf)
 
 
 SOUND EFFECTS  (Assets/Resources/Audio)
@@ -79,8 +87,6 @@ buy.ogg         <- handleCoins.ogg             "RPG Audio" by Kenney - CC0
 error.ogg       <- dropLeather.ogg             "RPG Audio" by Kenney - CC0
 place.ogg       <- impactWood_light_000.ogg    "Impact Sounds" by Kenney - CC0   https://kenney.nl/assets/impact-sounds
 remove.ogg      <- card-slide-1.ogg            "Casino Audio" by Kenney - CC0    https://kenney.nl/assets/casino-audio
-click.ogg       <- switch_01.ogg               "100 CC0 SFX" by rubberduck - CC0
-                   https://opengameart.org/content/100-cc0-sfx
 spray_loop.ogg  <- loop_water_03.ogg           "40 CC0 water / splash / slime SFX" by rubberduck - CC0
                    https://opengameart.org/content/40-cc0-water-splash-slime-sfx
 hit.ogg         <- bfh1_rock_breaking_03.ogg   "75 CC0 breaking / falling / hit sfx" by rubberduck - CC0
@@ -121,6 +127,28 @@ hiss.ogg        <- sfx100v2_air_01.ogg         "100 CC0 SFX #2" by rubberduck - 
                    https://opengameart.org/content/100-cc0-sfx-2
 beep.ogg        <- Phone/Phone2.wav            "202 More Sound Effects" (recorded at home) by OwlishMedia - CC0
                    https://opengameart.org/content/202-more-sound-effects
+
+The seven sounds below are also real recordings (no synthesized sounds). They were trimmed, faded
+in/out and normalized; the two *_loop files were cut and cross-faded so their end flows into their start.
+click.ogg       <- click1.wav                  "87 Clickety Clips" by OwlishMedia - CC0
+                   https://opengameart.org/content/87-clickety-clips
+                   (replaces the old click, switch_01.ogg from "100 CC0 SFX" by rubberduck)
+engine_loop.ogg <- sfx100v2_loop_machine_04.ogg  "100 CC0 SFX #2" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx-2
+conveyor_loop.ogg <- machine_08.ogg            "30 CC0 SFX loops" by rubberduck - CC0
+                   https://opengameart.org/content/30-cc0-sfx-loops
+bell.ogg        <- bell_01.ogg                 "100 CC0 SFX" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx
+whoosh.ogg      <- swosh-29.flac               "Swish - bamboo stick weapon swhoshes" by qubodup - CC0
+                   https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+impact_big.ogg  <- sfx100v2_metal_hit_01.ogg   "100 CC0 SFX #2" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx-2
+cash.ogg        <- three real recordings layered into one "ka-ching" (no cash register recording
+                   with a CC0 licence was found):
+                   switch_02.ogg + bell_02.ogg  "100 CC0 SFX" by rubberduck - CC0
+                   https://opengameart.org/content/100-cc0-sfx
+                   pickup_coins.wav             "Various Sound Effects" by laleksic - CC0
+                   https://opengameart.org/content/various-sound-effects
 
 
 MUSIC  (Assets/Resources/Audio)

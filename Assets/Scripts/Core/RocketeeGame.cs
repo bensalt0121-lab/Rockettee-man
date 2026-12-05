@@ -141,8 +141,9 @@ public class RocketeeGame : MonoBehaviour
         // The factory and the research keep working (not while paused)
         if (!Paused)
         {
-            UpdateFactory(Time.deltaTime);
-            UpdateResearch(Time.deltaTime);
+            // (Faster Machines and the Research Labs make them go faster)
+            UpdateFactory(Time.deltaTime * Data.FactorySpeed);
+            UpdateResearch(Time.deltaTime * Data.ResearchSpeed);
         }
 
         saveTimer += Time.unscaledDeltaTime;
@@ -224,6 +225,11 @@ public class RocketeeGame : MonoBehaviour
             Factory.FixSize();
 
         YardBuilder.AddMissingStarterParts(left, right);
+
+        // The fishing pond on the far left and the people in the yard (made every time you play)
+        if (FindAnyObjectByType<FishingPond>() == null)
+            FishingPond.Create(Mathf.Clamp(YardBuilder.PondX, left + 5.5f, right - 5.5f));
+        YardNpc.CreateAll(left, right);
 
         Player = FindAnyObjectByType<YardPlayer>();
         if (Player == null)
@@ -356,6 +362,7 @@ public class RocketeeGame : MonoBehaviour
 
         Data.money += earned;
         Data.flights++;
+        Data.bestCoins = Mathf.Max(Data.bestCoins, coinCount);
         if (record)
             Data.best = height;
         Data.Save();
@@ -414,6 +421,7 @@ public class RocketeeGame : MonoBehaviour
         int milestoneMoney = PayMilestones(World.SunHeight, out _);
         Data.money += milestoneMoney + MeterMoney(World.SunHeight) + Flight.CoinMoney;
         Data.flights++;
+        Data.bestCoins = Mathf.Max(Data.bestCoins, Flight.CoinCount);
         Data.best = Mathf.Max(Data.best, World.SunHeight);
         Data.reachedSun = true;
         Data.Save();
@@ -585,7 +593,7 @@ public class RocketeeGame : MonoBehaviour
         Data.researchLeft = node.seconds;
         Data.Save();
         Sfx.Play("buy");
-        UI.Say("Researching " + node.name + "... (" + Mathf.RoundToInt(node.seconds) + " s)", 2f);
+        UI.Say("Researching " + node.name + "... (" + Mathf.RoundToInt(node.seconds / Data.ResearchSpeed) + " s)", 2f);
         UI.RefreshFactory();
         DevLog.Log(DevLog.Research, "Started " + node.id);
     }

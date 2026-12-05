@@ -554,8 +554,127 @@ public static class ScriptTests
             });
 
         Add("Flight", "SkyCoin", "Flight/SkyCoin.cs",
-            "Coins in the sky. Fly through them for money (also caught at very high speed).",
-            () => SkyCoin.All.Count + " coins in the sky now");
+            "Coins, space gems and Fizz refills in the sky. Fly through them (also caught at very high speed). Coins one after the other make a COMBO: x2, x3 ... x5 money.",
+            () => SkyCoin.All.Count + " in the sky now\nCombo now: x" + (game.Flight != null ? game.Flight.Combo : 0) + "   Best combo: x" + game.Data.bestCombo + "   Most coins in a flight: " + game.Data.bestCoins)
+            .Test("Gems are worth more than coins", () =>
+            {
+                int coin = 3 + Mathf.FloorToInt(World.SpaceHeight / 400f);
+                int gem = 25 + Mathf.FloorToInt(World.SpaceHeight / 1000f);
+                Expect(gem > coin, "A gem at 10 km is not worth more than a coin");
+                return "coin $" + coin + ", gem $" + gem + " at 10 km";
+            })
+            .Try("Drop coins, a gem and a refill near you", () =>
+            {
+                for (int i = 0; i < 4; i++)
+                    SkyCoin.Spawn(PlayerSpot() + new Vector2(0f, 1f + i * 1.8f), 5);
+                SkyCoin.Spawn(PlayerSpot() + new Vector2(2.5f, 2f), 30, SkyThing.Gem);
+                SkyCoin.Spawn(PlayerSpot() + new Vector2(-2.5f, 2f), 0, SkyThing.Refill);
+            });
+
+        Add("Rocket", "Autopilot", "Rocket/Rocket.cs",
+            "After the Autopilot research, P in flight turns it on. It holds SPACE for you, keeps the nose up, and looks ahead for meteors that will hit you (as far as your radar sees, or " + (game.Rocket != null ? game.Rocket.autopilotSight : 45f) + " m without one). Then it tilts " + (game.Rocket != null ? game.Rocket.dodgeAngle : 28f) + " degrees to the side to dodge. A/D still work.",
+            () => game.Rocket == null ? "" : "Researched: " + Yes(game.Data.HasAutopilot) + "\nOn: " + Yes(game.Rocket.Autopilot) + "   Dodging: " + (game.Rocket.AutopilotDodge > 0 ? "left" : game.Rocket.AutopilotDodge < 0 ? "right" : "no"))
+            .Test("It needs its research", () =>
+            {
+                GameSave save = GameSave.Fresh();
+                Expect(!save.HasAutopilot, "A new save already has the autopilot");
+                save.researched.Add("autopilot");
+                Expect(save.HasAutopilot, "Researching it does not unlock it");
+                return "ok";
+            })
+            .Test("Research Labs and Faster Machines speed things up", () =>
+            {
+                GameSave save = GameSave.Fresh();
+                Expect(save.ResearchSpeed == 1f && save.FactorySpeed == 1f, "A new save is not at normal speed");
+                save.researched.Add("lab1");
+                float lab1 = save.ResearchSpeed;
+                save.researched.Add("lab2");
+                float lab2 = save.ResearchSpeed;
+                save.researched.Add("machines");
+                Expect(lab1 > 1f && lab2 > lab1, "Labs don't make research faster");
+                Expect(save.FactorySpeed > 1f, "Faster Machines does nothing");
+                return "labs x" + lab1 + ", x" + lab2 + "   machines x" + save.FactorySpeed;
+            });
+
+        // ================= YARD FUN =================
+        Add("Yard", "FishingPond", "World/FishingPond.cs",
+            "The pond on the far left. E on the dock: cast, wait for the bite (splash + \"!\"), press SPACE in time. Rare fish are worth more; the Better Fishing Rod upgrade makes bites faster and rare fish more common.",
+            () => "Fish caught: " + game.Data.fishCaught + "   Kinds: " + Fishing.KindsCaught(game.Data) + " / " + Fishing.Kinds.Length + "\nRod level: " + game.Data.RodLevel + "   Fishing now: " + Yes(FishingPond.Busy))
+            .Test("The fish chances add up to 100%", () =>
+            {
+                float total = 0f;
+                foreach (FishKind kind in Fishing.Kinds)
+                    total += kind.chance;
+                Expect(Mathf.Abs(total - 100f) < 0.01f, "They add up to " + total);
+                return total + "%";
+            })
+            .Test("A better rod catches more rare fish", () =>
+            {
+                int rareNormal = 0, rareBest = 0;
+                for (int i = 0; i < 4000; i++)
+                {
+                    if (Fishing.Kinds[Fishing.Pick(0)].rare) rareNormal++;
+                    if (Fishing.Kinds[Fishing.Pick(3)].rare) rareBest++;
+                }
+                Expect(rareBest > rareNormal, "The best rod is not better");
+                return "rare fish: " + rareNormal / 40 + "% with the normal rod, " + rareBest / 40 + "% with the best";
+            })
+            .Test("Fishing earns less than flying", () =>
+            {
+                // About one fish every 10 s, so fishing is a side job, not the best way to get rich
+                float average = 0f;
+                foreach (FishKind kind in Fishing.Kinds)
+                    average += kind.price * kind.chance / 100f;
+                Expect(average * 6f < 100f, "Fishing pays $" + average * 6f + " a minute");
+                return "about $" + Mathf.RoundToInt(average * 6f) + " a minute";
+            })
+            .Test("The pond is in the yard", () =>
+            {
+                Expect(FishingPond.Instance != null, "No fishing pond");
+                Expect(FishingPond.Instance.Left >= game.YardLeft - 0.5f, "The pond sticks out of the yard");
+                return "from x " + FishingPond.Instance.Left.ToString("0.0") + " to " + FishingPond.Instance.Right.ToString("0.0");
+            })
+            .Try("Walk to the pond", () =>
+            {
+                if (FishingPond.Instance != null && game.Player != null)
+                    game.Player.transform.position = new Vector3(FishingPond.Instance.StandX, game.Player.transform.position.y + 0.5f, 0f);
+            });
+
+        Add("Yard", "YardNpc + Quests", "World/YardNpc.cs, Data/Quests.cs",
+            "The people in the yard walk around their spot and stop to look at you. E talks: they give you quests one after the other and pay you when you are done (a \"!\" over their head means a reward is waiting).",
+            () =>
+            {
+                string text = "";
+                for (int i = 0; i < Quests.People.Length; i++)
+                {
+                    Quest quest = Quests.Current(game.Data, i);
+                    text += Quests.People[i].name + ": " + (quest != null ? quest.goal + " (" + Quests.Progress(game.Data, quest) + ")" + (Quests.Done(game.Data, quest) ? " READY" : "") : "all done") + "\n";
+                }
+                return text.TrimEnd('\n');
+            })
+            .Test("Everyone is in the yard", () =>
+            {
+                int count = Object.FindObjectsByType<YardNpc>().Length;
+                Expect(count == Quests.People.Length, count + " people instead of " + Quests.People.Length);
+                return count + " people";
+            })
+            .Test("Every quest has a goal, a target and a reward", () =>
+            {
+                GameSave save = GameSave.Fresh();
+                int count = 0;
+                foreach (Person person in Quests.People)
+                {
+                    foreach (Quest quest in person.quests)
+                    {
+                        Expect(quest.target > 0f && quest.reward > 0 && quest.value != null, person.name + ": '" + quest.goal + "' is broken");
+                        Expect(!Quests.Done(save, quest), person.name + ": '" + quest.goal + "' is done in a new save");
+                        count++;
+                    }
+                }
+                return count + " quests";
+            })
+            .Try("Show the next quest goal", () => game.UI.Say(Quests.BestGoal(game.Data) ?? "Talk to someone first!", 3f))
+            .Try("Float text test", () => FloatText.Show(PlayerSpot() + Vector2.up, "+$123  x3", UIKit.Gold, 0.55f, 1.5f));
 
         // ================= WORLD =================
         Add("World", "Lighting", "World/Lighting.cs",

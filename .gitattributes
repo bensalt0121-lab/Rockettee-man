@@ -1,2 +1,34 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Same line endings on every computer (Windows and Mac).
+# Unity always writes its files (scenes, .meta, .asset) with LF line endings. If Git turns them
+# into Windows CRLF on one computer, every file Unity saves looks "changed" and the two
+# computers keep fighting (merges). eol=lf keeps them LF everywhere.
+* text=auto eol=lf
+
+# Unity files that are text (YAML)
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+*.mat text eol=lf
+*.anim text eol=lf
+*.controller text eol=lf
+*.inputactions text eol=lf
+*.cs text eol=lf diff=csharp
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+
+# Pictures, sounds, fonts and other binary files: never touched by Git
+*.png binary
+*.jpg binary
+*.psd binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.flac binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.dll binary
+*.exe binary

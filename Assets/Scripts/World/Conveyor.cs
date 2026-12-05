@@ -9,7 +9,8 @@
  *              waits at the end. Move your mouse over a waiting box to collect it (ka-ching!).
  *              The boxes are saved, so nothing is lost if you quit.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Longer belt (7 units flat), faster; the belt picture is not saved in the scene.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,7 +18,9 @@ using UnityEngine.InputSystem;
 
 public class Conveyor : MonoBehaviour
 {
-    public float beltSpeed = 1.8f;
+    // How long the flat part of the belt is (units)
+    public float beltLength = 7f;
+    public float beltSpeed = 2.2f;
     public float boxSpacing = 0.85f;
 
     class Box
@@ -58,7 +61,7 @@ public class Conveyor : MonoBehaviour
         Vector2 size = factory.Size;
         Vector2 basePoint = factory.transform.position;
         start = basePoint + new Vector2(size.x * 0.5f - 0.3f, 1.3f);
-        bend = start + new Vector2(2.4f, 0f);
+        bend = start + new Vector2(beltLength, 0f);
         float drop = start.y - basePoint.y - 0.3f;
         end = bend + new Vector2(drop, -drop);
         flatLength = Vector2.Distance(start, bend);
@@ -75,6 +78,10 @@ public class Conveyor : MonoBehaviour
         }
         visuals = new GameObject("Belt").transform;
         visuals.SetParent(transform, false);
+        // Shown in the editor but not saved in the scene (it is made again when you play), so the
+        // scene file does not change every time
+        if (!Application.isPlaying)
+            visuals.gameObject.hideFlags = HideFlags.DontSaveInEditor;
 
         Sprite flat = SpriteLib.Get("conveyor_flat", new Color(0.25f, 0.25f, 0.28f), 32, 16);
         Sprite slope = SpriteLib.Get("conveyor_slope", new Color(0.25f, 0.25f, 0.28f), 32, 32);

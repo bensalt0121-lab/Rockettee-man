@@ -60,6 +60,11 @@ Drawn for this project (made with code, no outside source). Free to use:
                       conveyor_slope.png, conveyor_end.png, delivery_box.png, lamp_post.png
     Engine parts:     fuel_engine.png, fuel_tank.png, flame.png (exhaust flame pointing down)
     Space rocks:      meteor_1.png, meteor_2.png, meteor_3.png, meteor_4.png, space_dust.png
+    Fishing:          pond.png (a small pond sunk in the sand, with reeds and cattails at both ends; the
+                      bank colours are taken from the game's "sand tile 1.png" / "deep sand.png"),
+                      dock.png (wooden fishing dock), fish_1.png (Sardine), fish_2.png (Cola Carp),
+                      fish_3.png (Rocket Trout), fish_4.png (Space Eel), fish_5.png (Golden Fizzfish),
+                      bobber.png, rod.png, bang.png (yellow "!" in a speech bubble)
     The "COLA" bottle is a made-up generic brand (no real logos).
 
 
@@ -182,6 +187,20 @@ coin_2.ogg      <- coinflip-01.wav             "Fantasy Accessory SFX Library" b
                    https://opengameart.org/content/fantasy-accessory-sfx-library
 coin_3.ogg      <- coin_drop.flac              "Coin Drop" (a coin dropped on a table) by Vinrax - CC0
                    https://opengameart.org/content/coin-drop
+
+The three fishing sounds below are also real recordings (no synthesized sounds). They were only
+trimmed, faded in/out, made mono and normalized.
+splash.ogg      <- splash1_0.wav               "Water Splash and sand footsteps" by Peludo - CC0
+                   https://opengameart.org/content/water-splash-and-sand-footsteps
+                   (recorded with a webcam mic and a bucket of water)
+reel.ogg        <- reel.wav                    "Fisheefects" by You're Perfect Studio (sounds made by
+                                               Memoraphile for the game "Just for the Halibut") - CC0
+                   https://opengameart.org/content/fisheefects
+                   (a fishing reel clicking; a 1.4 s piece of the 9 s file. The page offers CC0,
+                    CC-BY 4.0 and OGA-BY 3.0 - we use it under CC0)
+cast.ogg        <- swosh-17.flac               "Swish - bamboo stick weapon swhoshes" by qubodup - CC0
+                   https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+                   (a thin bamboo stick swung through the air, sounds like a rod being cast)
 
 
 MUSIC  (Assets/Resources/Music)

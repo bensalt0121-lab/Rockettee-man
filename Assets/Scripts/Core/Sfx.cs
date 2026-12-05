@@ -47,8 +47,9 @@ public static class Sfx
         PlayAt(name, null, volume);
     }
 
-    // Plays a sound coming from a spot in the world (panned left or right)
-    public static void PlayAt(string name, Vector2? where, float volume = 1f)
+    // Plays a sound coming from a spot in the world (panned left or right).
+    // pitch above 1 = higher (the coin combo goes up like a scale)
+    public static void PlayAt(string name, Vector2? where, float volume = 1f, float pitch = 1f)
     {
         AudioClip clip = Pick(name);
         if (clip == null || !NotTooMany(name))
@@ -62,7 +63,7 @@ public static class Sfx
 
         source.clip = clip;
         source.volume = Mathf.Clamp01(volume * gain * Settings.SoundVolume);
-        source.pitch = ui ? Random.Range(0.98f, 1.02f) : Random.Range(0.93f, 1.07f);
+        source.pitch = (ui ? Random.Range(0.98f, 1.02f) : Random.Range(0.93f, 1.07f)) * pitch;
         source.panStereo = where.HasValue ? Pan(where.Value) : 0f;
         filter.cutoffFrequency = ui ? 22000f : Mathf.Lerp(22000f, 1200f, Mathf.Clamp01(Muffle));
         source.Play();

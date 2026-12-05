@@ -6,8 +6,9 @@
  *              shop or the launch pad, F climbs into the rocket. When you sit in the rocket
  *              the player is hidden and the pilot is drawn in the seat instead.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.1
+ * VERSION: 1.2
  * VERSION 1.1: Footsteps and a landing sound.
+ * VERSION 1.2: Stands still while fishing; can face a way (Face).
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -85,7 +86,7 @@ public class YardPlayer : MonoBehaviour
     void Update()
     {
         RocketeeGame game = RocketeeGame.Instance;
-        bool canControl = game != null && game.State == GameState.Yard && !Hidden && !game.Paused;
+        bool canControl = game != null && game.State == GameState.Yard && !Hidden && !game.Paused && !FishingPond.Busy;
         Keyboard keyboard = Keyboard.current;
 
         moveInput = 0f;
@@ -205,6 +206,21 @@ public class YardPlayer : MonoBehaviour
             look.sprite = frame;
             SpriteLib.Fit(look, spriteSize);
         }
+    }
+
+    // Moves the player to x right away (body and picture), for example onto the dock
+    public void SnapTo(float x)
+    {
+        body.position = new Vector2(x, body.position.y);
+        body.linearVelocity = Vector2.zero;
+        transform.position = new Vector3(x, transform.position.y, transform.position.z);
+    }
+
+    // Turns the player to look left or right (for example at the pond)
+    public void Face(bool left)
+    {
+        if (look != null)
+            look.flipX = left;
     }
 
     // Hides the player while they sit in the rocket

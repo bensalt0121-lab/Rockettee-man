@@ -9,8 +9,10 @@
  *              your cacti, the starter parts (a seat and two colas), street lamps that glow in
  *              the evening light, and desert decorations to explore.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.0
+ * VERSION: 2.1
  * VERSION 2.0: Bigger yard to explore, factory instead of the shop, street lamps.
+ * VERSION 2.1: Longer conveyor (factory moved left), room for the fishing pond. Decorations made
+ *              in the editor are not saved in the scene (less Git noise).
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,7 +27,9 @@ public static class YardBuilder
     public const int DeepRows = 4;
 
     // Where things go (world x)
-    public const float FactoryX = -8.5f;
+    public const float FactoryX = -13f;
+    // The fishing pond on the far left (the dock is on its right side)
+    public const float PondX = -42f;
     public const float PlayerX = -1.5f;
     public const float PadX = 4f;
 
@@ -40,13 +44,13 @@ public static class YardBuilder
         ("starter_cola_2", PartType.Cola, 10.6f),
     };
 
-    public static readonly float[] LampX = { -31f, -16f, 0.8f, 18.8f, 26f, 40f };
+    public static readonly float[] LampX = { -30.5f, -20.5f, 0.8f, 18.8f, 26f, 40f };
 
     public static readonly (string sprite, float x, int w, int h, float scale)[] Decorations =
     {
-        ("rock_1", -45f, 32, 16, 1.5f), ("bush", -41f, 32, 24, 1.75f), ("small_cactus", -37.5f, 16, 32, 2f),
-        ("skull", -34f, 16, 16, 1.5f), ("rock_2", -27f, 16, 16, 1.5f), ("small_cactus", -22f, 16, 32, 2f),
-        ("sign_shop", -13.5f, 32, 32, 1.5f), ("sign_launch", 12.3f, 32, 32, 1.5f), ("rock_2", 20.5f, 16, 16, 1.5f),
+        ("rock_1", -35.5f, 32, 16, 1.5f),
+        ("skull", -28f, 16, 16, 1.5f), ("rock_2", -25.5f, 16, 16, 1.5f), ("small_cactus", -23.5f, 16, 32, 2f),
+        ("sign_shop", -18f, 32, 32, 1.5f), ("sign_launch", 12.3f, 32, 32, 1.5f), ("rock_2", 20.5f, 16, 16, 1.5f),
         ("bush", 22.5f, 32, 24, 1.75f), ("rock_1", 27.8f, 32, 16, 1.5f), ("small_cactus", 30f, 16, 32, 2f),
         ("skull", 33f, 16, 16, 1.5f), ("bush", 37f, 32, 24, 1.75f), ("rock_1", 44f, 32, 16, 1.5f),
     };
@@ -245,6 +249,11 @@ public static class YardBuilder
         }
 
         GameObject holder = new GameObject(DecorationsName);
+        // In the editor (Build Everything) you can see them, but they are not saved in the scene:
+        // they are made again every time you play. Saving them gave every object a new ID each
+        // time, so the scene file changed a lot and caused Git merges between the two computers.
+        if (!Application.isPlaying)
+            holder.hideFlags = HideFlags.DontSaveInEditor;
         foreach (var decoration in Decorations)
         {
             if (!SpriteLib.Has(decoration.sprite))

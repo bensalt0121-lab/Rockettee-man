@@ -110,6 +110,60 @@ public static class ObjectTests
                     SkyCoin.Spawn(Near() + new Vector2(i * 0.9f - 1.8f, 0f), 5);
             });
 
+        Add("Sky", "Fizz refill", "cola",
+            "A glowing cola floating a bit to the side, every few hundred meters below space (rarer higher up). Steer into it: every engine and tank gets " + Mathf.RoundToInt(SkyCoin.RefillAmount * 100f) + "% of its fuel back.",
+            () => game.Rocket != null ? "Fuel now: " + game.Rocket.FuelLitres.ToString("0.0") + " L" : "")
+            .Try("Drop a refill near you", () => SkyCoin.Spawn(Near(), 0, SkyThing.Refill));
+
+        Add("Space", "Space gem", "mars_crystal",
+            "Blue gems above 10 km, worth 25 + 1 for every 1,000 m. They float between the meteors. They count as coins for the combo and the quests.",
+            () => "Best combo ever: x" + game.Data.bestCombo + "   Most coins in one flight: " + game.Data.bestCoins)
+            .Try("Drop gems near you", () =>
+            {
+                for (int i = 0; i < 3; i++)
+                    SkyCoin.Spawn(Near() + new Vector2(i * 1.2f - 1.2f, 0f), 30, SkyThing.Gem);
+            });
+
+        Add("World", "Fishing pond", "pond",
+            "On the far left of the yard. Stand on the dock and press E. Wait for the splash and the \"!\", then press SPACE quickly. Too early and the fish swims away. Rare fish are worth more; the Better Fishing Rod upgrade helps.",
+            () => "Fish caught: " + game.Data.fishCaught + "   Kinds: " + Fishing.KindsCaught(game.Data) + " / " + Fishing.Kinds.Length + "\nRod level: " + game.Data.RodLevel + "   Fishing now: " + (FishingPond.Busy ? "yes" : "no"))
+            .Try("Walk to the pond", () =>
+            {
+                if (FishingPond.Instance != null && game.Player != null)
+                    game.Player.transform.position = new Vector3(FishingPond.Instance.StandX, game.Player.transform.position.y + 0.5f, 0f);
+            });
+
+        for (int i = 0; i < Fishing.Kinds.Length; i++)
+        {
+            FishKind fish = Fishing.Kinds[i];
+            int index = i;
+            Add("Fish", fish.name, fish.sprite,
+                "Sold for $" + fish.price + ". Bites " + fish.chance + "% of the time with the normal rod" + (fish.rare ? " (rare: each rod level makes it 40% more likely)." : "."),
+                () => "Caught: " + game.Data.fishLog[index]);
+        }
+
+        for (int i = 0; i < Quests.People.Length; i++)
+        {
+            Person person = Quests.People[i];
+            int index = i;
+            Add("People", person.name, person.sprite + "_idle",
+                person.job + ". " + person.hello + " Quests: " + person.quests.Length + ", rewards from $" + person.quests[0].reward + " to $" + person.quests[person.quests.Length - 1].reward + ".",
+                () =>
+                {
+                    Quest quest = Quests.Current(game.Data, index);
+                    return "Quests done: " + game.Data.npcQuest[index] + " / " + person.quests.Length
+                        + (quest != null ? "\nNow: " + quest.goal + " (" + Quests.Progress(game.Data, quest) + ")" + (Quests.Done(game.Data, quest) ? "  READY!" : "") : "\nAll done");
+                })
+                .Try("Walk to " + person.name, () =>
+                {
+                    foreach (YardNpc npc in Object.FindObjectsByType<YardNpc>())
+                    {
+                        if (npc.Index == index && game.Player != null)
+                            game.Player.transform.position = npc.transform.position + new Vector3(1.2f, 1f, 0f);
+                    }
+                });
+        }
+
         Add("Sky", "Bird", "bird_1",
             "Birds fly low (up to 600 m). Small flocks fly right into your path. If you hit one it squawks and tumbles away in feathers: no damage, no slow down.",
             () => "");

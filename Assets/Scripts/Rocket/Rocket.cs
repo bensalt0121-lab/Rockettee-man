@@ -14,8 +14,11 @@
  *              - Fins and wings turn the rocket into the wind like an arrow.
  *              Space: hold to spray, A/D tilt, SHIFT Mentos. Above 4,000 m the pilot needs
  *              oxygen; near the Sun it gets hot. Bubble shield, nitro boost, coin magnet.
+ *              P: autopilot (after the research). It fires the engines, keeps the nose up and
+ *              steers around the meteors it can see (farther with a radar).
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.0
+ * VERSION: 2.1
+ * VERSION 2.1: Autopilot.
  * VERSION 2.0: Real-world style physics (weight with fuel, gravity by height, air drag),
  *              pipes from tanks to engines, flames and engine lights.
  *********************************************************************************************/
@@ -33,6 +36,12 @@ public class Rocket : MonoBehaviour
     // How strongly fins turn the rocket into the wind
     public float weathervane = 0.0015f;
     public float spinDrag = 1.5f;
+
+    [Header("Autopilot")]
+    // How far it turns to get out of the way of a meteor (degrees)
+    public float dodgeAngle = 28f;
+    // How far it looks for meteors without a radar (meters)
+    public float autopilotSight = 45f;
 
     [Header("Heat (near the Sun)")]
     public float heatLow = 0.01f;
@@ -58,6 +67,10 @@ public class Rocket : MonoBehaviour
     public bool MentosActive => mentosTimer > 0f;
     public bool HasNitroEngine { get; private set; }
     public bool NitroActive { get; private set; }
+    // The autopilot stays on from flight to flight until you press P again
+    public bool Autopilot { get; private set; }
+    // -1 = dodging to the right, 1 = to the left, 0 = flying straight up
+    public int AutopilotDodge { get; private set; }
 
     // For the HUD and the dev info
     public float Mass { get; private set; }
@@ -94,6 +107,9 @@ public class Rocket : MonoBehaviour
     private float shape = 1f;
     private float lift;
     private float stability;
+    private float autoAngle;
+    private float autoLook;
+    private readonly List<SpaceRock> autoRocks = new List<SpaceRock>();
     private readonly RaycastHit2D[] castHits = new RaycastHit2D[32];
     private ContactFilter2D castFilter;
 
@@ -500,6 +516,18 @@ public class Rocket : MonoBehaviour
                 tiltInput -= 1f;
             if (keyboard.leftShiftKey.wasPressedThisFrame || keyboard.rightShiftKey.wasPressedThisFrame)
                 mentosPressed = true;
+            if (keyboard.pKey.wasPressedThisFrame)
+                SetAutopilot(!Autopilot);
+        }
+
+        // Autopilot: fires by itself and steers (A/D still work, it takes over again when you let go)
+        if (Autopilot && Game != null && !Game.Data.HasAutopilot)
+            Autopilot = false;
+        if (control && Autopilot)
+        {
+            sprayHeld = true;
+            if (tiltInput == 0f)
+                UpdateAutopilot();
         }
 
         if (mentosPressed)
@@ -524,6 +552,64 @@ public class Rocket : MonoBehaviour
             mentosTimer -= Time.deltaTime;
 
         UpdateSounds();
+    }
+
+    public void SetAutopilot(bool on)
+    {
+        if (on && (Game == null || !Game.Data.HasAutopilot))
+        {
+            if (Game != null)
+                Game.UI.Say("Research the Autopilot at the factory first!", 2f);
+            Sfx.Play("error", 0.6f);
+            return;
+        }
+        Autopilot = on;
+        autoAngle = 0f;
+        AutopilotDodge = 0;
+        Sfx.Play(on ? "pickup" : "click", 0.7f);
+        if (Game != null && Game.UI != null)
+            Game.UI.Say(on ? "AUTOPILOT ON - it flies by itself (P to stop)" : "Autopilot off", 1.5f);
+    }
+
+    // Looks for meteors that will hit the rocket soon and picks a side to dodge to
+    void UpdateAutopilot()
+    {
+        autoLook -= Time.deltaTime;
+        if (autoLook > 0f)
+            return;
+        autoLook = 0.12f;
+        autoAngle = 0f;
+        AutopilotDodge = 0;
+        MeteorField field = Game != null ? Game.Field : null;
+        if (field == null)
+            return;
+
+        float range = Game.Data.HasRadar ? Mathf.Max(autopilotSight, Game.Data.RadarRange) : autopilotSight;
+        Vector2 me = Center;
+        field.Near(me, range, autoRocks);
+        float clock = field.Clock;
+        float soonest = 4f;
+        foreach (SpaceRock rock in autoRocks)
+        {
+            Vector2 rockNow = rock.PositionAt(clock);
+            Vector2 rockVelocity = (rock.PositionAt(clock + 0.1f) - rockNow) / 0.1f;
+            Vector2 offset = rockNow - me;
+            Vector2 closing = rockVelocity - Body.linearVelocity;
+            float closingSquared = closing.sqrMagnitude;
+            if (closingSquared < 0.01f)
+                continue;
+            // When it is closest, and how close it gets
+            float time = -Vector2.Dot(offset, closing) / closingSquared;
+            if (time < 0f || time > soonest)
+                continue;
+            Vector2 closest = offset + closing * time;
+            if (closest.magnitude > Radius + rock.size * 0.5f + 1.5f)
+                continue;
+            soonest = time;
+            // It passes on our right: go left (and the other way round)
+            AutopilotDodge = closest.x >= 0f ? 1 : -1;
+        }
+        autoAngle = AutopilotDodge * dodgeAngle * Mathf.Deg2Rad;
     }
 
     void UseMentos()
@@ -676,7 +762,9 @@ public class Rocket : MonoBehaviour
         float steering = Game != null ? Game.Data.SteeringMultiplier : 1f;
         float angle = Mathf.DeltaAngle(0f, Body.rotation) * Mathf.Deg2Rad;
         float spin = Body.angularVelocity * Mathf.Deg2Rad;
-        float turn = tiltInput != 0f ? tiltInput * tiltPower * steering : -angle * selfRight - spin * selfRightDamping;
+        bool autoSteer = Autopilot && tiltInput == 0f && Game != null && Game.State == GameState.Flight;
+        float target = autoSteer ? autoAngle : 0f;
+        float turn = tiltInput != 0f ? tiltInput * tiltPower * steering : -(angle - target) * selfRight * (autoSteer ? 1.6f : 1f) - spin * selfRightDamping;
         if (speed > 5f && stability > 0f)
         {
             float windAngle = Vector2.SignedAngle(transform.up, velocity) * Mathf.Deg2Rad;
@@ -885,6 +973,19 @@ public class Rocket : MonoBehaviour
                 return 0f;
             return Mathf.Min(n / nMax, e / eMax);
         }
+    }
+
+    // A Fizz refill: every engine and tank gets this part of its full amount back
+    public void Refuel(float fraction)
+    {
+        foreach (RocketPart part in Parts)
+        {
+            if (part == null || !(part.IsEngine || part.IsTank) || part.MaxFuel <= 0f)
+                continue;
+            part.Fuel = Mathf.Min(part.MaxFuel, part.Fuel + part.MaxFuel * fraction);
+        }
+        if (Game != null && Game.UI != null)
+            Game.UI.Say("FIZZ REFILL! +" + Mathf.RoundToInt(fraction * 100f) + "% fuel", 1.2f);
     }
 
     public bool HasFuel

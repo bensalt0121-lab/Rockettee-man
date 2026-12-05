@@ -9,9 +9,10 @@
  *              - the mini map on the right: your progress to the Sun (4 km, space, Mars, the
  *                Sun), your best height and an arrow showing which way you are flying.
  *                The small button hides it; M opens the big map.
- *              - Mentos and bubbles left
+ *              - Mentos and bubbles left, and the autopilot (P)
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Autopilot line in the gadget box (the box grows with its lines).
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -36,6 +37,7 @@ public class HudPanel
     private readonly Text zoneText;
     private readonly Meter fuel, air, heat, nitro;
     private readonly GameObject gadgetBox;
+    private readonly RectTransform gadgetRect;
     private readonly Text gadgetText;
 
     private readonly Image radarBack;
@@ -101,6 +103,7 @@ public class HudPanel
         Image gadgets = UIKit.Slot(hud, "Gadgets", Color.white);
         UIKit.Place(gadgets.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-330f, 44f), new Vector2(-70f, 104f));
         gadgetBox = gadgets.gameObject;
+        gadgetRect = gadgets.rectTransform;
         gadgetText = UIKit.Label(gadgets.transform, "", 15, TextAnchor.MiddleLeft, Color.white);
         UIKit.Fill(gadgetText.rectTransform, 12f);
 
@@ -175,7 +178,9 @@ public class HudPanel
         float speed = rocket.Speed;
         heightText.text = World.Meters(height);
         bool crush = speed >= game.crushAtSpeed && rocket.Flying && !rocket.Crashed && height > World.SpaceHeight;
-        speedText.text = Mathf.RoundToInt(speed) + " m/s" + (crush ? "   <color=#ffaa44>CRUSH SPEED</color>" : "");
+        int combo = game.Flight != null ? game.Flight.Combo : 0;
+        speedText.text = Mathf.RoundToInt(speed) + " m/s" + (crush ? "   <color=#ffaa44>CRUSH SPEED</color>" : "") +
+            (combo >= 2 ? "   <color=#ffd54a>COIN COMBO x" + combo + "</color>" : "");
         zoneText.text = game.Demo ? "Teacher demo" : World.ZoneName(height) + "   -   " + Mathf.FloorToInt(Mathf.Clamp01(height / World.SunHeight) * 100f) + "% of the way to the Sun";
 
         bool airShown = height > World.OxygenHeight * 0.75f;
@@ -206,9 +211,18 @@ public class HudPanel
         if (game.Data.MentosPerFlight > 0)
             gadgets += (rocket.MentosActive ? "MENTOS FOAM!" : "MENTOS: " + rocket.MentosLeft + " / " + game.Data.MentosPerFlight + "   (SHIFT)") + "\n";
         if (rocket.MaxBubbles > 0)
-            gadgets += "BUBBLES: " + rocket.Bubbles + " / " + rocket.MaxBubbles;
+            gadgets += "BUBBLES: " + rocket.Bubbles + " / " + rocket.MaxBubbles + "\n";
+        if (game.Data.HasAutopilot && !game.Demo)
+        {
+            string dodge = rocket.AutopilotDodge > 0 ? "  dodging left" : rocket.AutopilotDodge < 0 ? "  dodging right" : "";
+            gadgets += rocket.Autopilot ? "<color=#7dff9a>AUTOPILOT ON</color>" + dodge + "   (P)" : "AUTOPILOT: off   (P)";
+        }
+        gadgets = gadgets.TrimEnd('\n');
         gadgetBox.SetActive(gadgets.Length > 0);
-        gadgetText.text = gadgets.TrimEnd('\n');
+        gadgetText.text = gadgets;
+        // The box grows with its lines
+        int lines = gadgets.Split('\n').Length;
+        gadgetRect.offsetMax = new Vector2(gadgetRect.offsetMax.x, 44f + 18f + lines * 21f);
 
         UpdateMiniMap(rocket, height);
         UpdateRadar(rocket, height);
@@ -290,7 +304,9 @@ public class HudPanel
             Vector2 offset = (Vector2)coin.transform.position - center;
             if (offset.y < -behind || offset.y > ahead || Mathf.Abs(offset.x) > side)
                 continue;
-            PlaceDot(used++, offset, ahead, behind, side, new Color(1f, 0.85f, 0.2f, 0.85f), 4f);
+            // Coins gold, gems light blue, fuel refills green (and a bit bigger)
+            Color color = coin.kind == SkyThing.Gem ? new Color(0.5f, 0.95f, 1f, 0.95f) : coin.kind == SkyThing.Refill ? new Color(0.45f, 1f, 0.5f, 0.95f) : new Color(1f, 0.85f, 0.2f, 0.85f);
+            PlaceDot(used++, offset, ahead, behind, side, color, coin.kind == SkyThing.Coin ? 4f : 6f);
         }
         for (int i = used; i < dots.Count; i++)
             dots[i].enabled = false;

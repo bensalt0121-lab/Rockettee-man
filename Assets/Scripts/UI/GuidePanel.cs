@@ -5,10 +5,13 @@
  *              - a very short tutorial: one step at a time (pick up the seat, the colas, build,
  *                fly, order more parts...). A bouncing arrow in the yard points where to go.
  *                After the tutorial it shows your next goal.
- *              - the keys for what you are doing right now (walking, building, flying, ...)
- *                and what each one does.
+ *              - the keys for what you are doing right now (walking, building, flying,
+ *                fishing...) and what each one does.
+ *              After the tutorial the goal box also shows the quest you are closest to.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Quest step (talk to the people), quests in the goal box, fishing and
+ *              autopilot keys, taller goal box.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -33,9 +36,10 @@ public class GuidePanel
     private readonly List<(GameObject row, Text key, Text what)> keyRows = new List<(GameObject, Text, Text)>();
     private readonly Step[] steps;
     private readonly SpriteRenderer arrow;
-    private GameState shownFor = (GameState)(-1);
+    private int shownFor = -1;
     private int shownStep = -1;
     private float flash;
+    private float goalTimer;
 
     public bool Visible => panel.activeSelf;
 
@@ -45,7 +49,7 @@ public class GuidePanel
         steps = MakeSteps();
 
         Image back = UIKit.Slot(root, "Guide", new Color(1f, 1f, 1f, 0.92f));
-        UIKit.Place(back.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -390f), new Vector2(284f, -74f));
+        UIKit.Place(back.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -430f), new Vector2(284f, -74f));
         panel = back.gameObject;
 
         Text title = UIKit.Label(back.transform, "GUIDE", 18, TextAnchor.MiddleLeft, UIKit.Gold);
@@ -55,7 +59,7 @@ public class GuidePanel
 
         // The tutorial step (or your next goal)
         stepBack = UIKit.Slot(back.transform, "Step", new Color(1f, 0.9f, 0.6f), 10f);
-        UIKit.Place(stepBack.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(8f, -128f), new Vector2(-8f, -34f));
+        UIKit.Place(stepBack.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(8f, -166f), new Vector2(-8f, -34f));
         stepTitle = UIKit.Label(stepBack.transform, "", 12, TextAnchor.UpperLeft, UIKit.Gold);
         UIKit.Place(stepTitle.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(10f, -22f), new Vector2(-8f, -5f));
         stepText = UIKit.Label(stepBack.transform, "", 14, TextAnchor.UpperLeft, Color.white);
@@ -67,7 +71,7 @@ public class GuidePanel
             GameObject row = new GameObject("Key Row", typeof(RectTransform));
             RectTransform rect = (RectTransform)row.transform;
             rect.SetParent(back.transform, false);
-            float top = -136f - i * 22f;
+            float top = -174f - i * 22f;
             UIKit.Place(rect, new Vector2(0f, 1f), Vector2.one, new Vector2(8f, top - 20f), new Vector2(-8f, top));
             Image badge = UIKit.Slot(rect, "Key", new Color(0.75f, 0.85f, 1f), 6f);
             UIKit.Place(badge.rectTransform, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(84f, 0f));
@@ -125,6 +129,8 @@ public class GuidePanel
                 done = () => save.Owned(PartType.Cola) >= 3 || save.researched.Count > 1, target = () => save.boxes.Count > 0 ? (Vector3)game.Factory.Belt.End + Vector3.up * 0.5f : (Vector3?)null },
             new Step { text = "Great! Build again with more colas. In the factory's RESEARCH tab, research Fins. Keep flying higher!",
                 done = () => save.researched.Count > 2 || save.best >= 1000f },
+            new Step { text = "People in the yard have QUESTS with money rewards. Walk to someone with a ! over their head and press E to talk.",
+                done = () => save.npcTalked != 0, target = NearestPerson },
         };
     }
 
@@ -147,8 +153,36 @@ public class GuidePanel
         return best;
     }
 
-    // What to aim for after the tutorial
+    // The closest person who has something to say (for the arrow)
+    Vector3? NearestPerson()
+    {
+        Vector3? best = null;
+        float bestDistance = float.MaxValue;
+        Vector3 from = game.Player != null ? game.Player.transform.position : Vector3.zero;
+        // The people are in the list of things you can use (no searching the scene every frame)
+        foreach (Interactable item in Interactable.All)
+        {
+            YardNpc npc = item as YardNpc;
+            if (npc == null || !Quests.HasNews(game.Data, npc.Index))
+                continue;
+            float distance = Mathf.Abs(npc.transform.position.x - from.x);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = npc.transform.position + Vector3.up * 2.6f;
+            }
+        }
+        return best;
+    }
+
+    // What to aim for after the tutorial, and the quest you are closest to
     string NextGoal()
+    {
+        string quest = Quests.BestGoal(game.Data);
+        return HeightGoal() + (quest != null ? "\n<color=#9fd8ff>Quest: " + quest + "</color>" : "");
+    }
+
+    string HeightGoal()
     {
         float best = game.Data.best;
         if (best < 1000f) return "Reach 1,000 m: it unlocks 2L colas and Tanks & Pipes research.";
@@ -191,8 +225,11 @@ public class GuidePanel
                 stepText.text = steps[save.tutorial].text;
             }
         }
-        if (save.tutorial >= steps.Length)
+        // The goal text is worked out twice a second (not every frame)
+        goalTimer -= Time.unscaledDeltaTime;
+        if (save.tutorial >= steps.Length && goalTimer <= 0f)
         {
+            goalTimer = 0.5f;
             stepTitle.text = "NEXT GOAL";
             stepText.text = NextGoal();
         }
@@ -201,9 +238,11 @@ public class GuidePanel
         flash = Mathf.MoveTowards(flash, 0f, Time.unscaledDeltaTime);
         stepBack.color = Color.Lerp(new Color(1f, 0.9f, 0.6f), new Color(0.5f, 1f, 0.6f), flash);
 
-        if (game.State != shownFor)
+        // The keys change with what you are doing (fishing, autopilot after its research)
+        int keys = (int)game.State + (FishingPond.Busy ? 100 : 0) + (game.Data.HasAutopilot ? 1000 : 0);
+        if (keys != shownFor)
         {
-            shownFor = game.State;
+            shownFor = keys;
             ShowKeys(KeysFor(game.State));
         }
     }
@@ -219,14 +258,19 @@ public class GuidePanel
             arrow.transform.position = target.Value + Vector3.up * (0.3f + Mathf.Abs(Mathf.Sin(Time.time * 4f)) * 0.4f);
     }
 
-    static (string key, string what)[] KeysFor(GameState state)
+    (string key, string what)[] KeysFor(GameState state)
     {
+        if (state == GameState.Yard && FishingPond.Busy)
+            return new[] { ("SPACE", "Reel in when a fish bites"), ("A / D or E", "Stop fishing"), ("Tab", "Open the factory"), ("M", "Space map"), ("H", "Hide this guide") };
         switch (state)
         {
             case GameState.Build:
                 return new[] { ("Click", "Place a part"), ("Right click", "Remove a part"), ("1 - 9", "Pick a part"), ("P", "Pipe tool (tank to engine)"),
                     ("W / S", "Scroll up / down"), ("E", "Done building") };
             case GameState.Flight:
+                if (game.Data.HasAutopilot)
+                    return new[] { ("Hold SPACE", "Fire the engines"), ("A / D", "Tilt left / right"), ("P", "Autopilot on / off"), ("SHIFT", "Mentos boost"),
+                        ("M", "Space map"), ("R", "Give up this flight"), ("Esc", "Pause") };
                 return new[] { ("Hold SPACE", "Fire the engines"), ("A / D", "Tilt left / right"), ("SHIFT", "Mentos boost"), ("M", "Space map"),
                     ("R", "Give up this flight"), ("Esc", "Pause") };
             case GameState.Results:
@@ -234,7 +278,7 @@ public class GuidePanel
             case GameState.Won:
                 return new[] { ("Enter", "Keep playing") };
             default:
-                return new[] { ("A / D", "Walk"), ("Space", "Jump"), ("E", "Use (pad = build)"), ("F", "Get in the rocket"), ("Tab", "Open the factory"),
+                return new[] { ("A / D", "Walk"), ("Space", "Jump"), ("E", "Use / talk / fish"), ("F", "Get in the rocket"), ("Tab", "Open the factory"),
                     ("M", "Space map"), ("Esc", "Pause"), ("H", "Hide this guide") };
         }
     }

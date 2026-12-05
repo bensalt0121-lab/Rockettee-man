@@ -26,7 +26,7 @@ public enum FuelKind { None, Cola, Rocket }
 public enum UpgradeType
 {
     Thrust, Fuel, BuildSpace, Steering, LuckyCoins, Sponsor, Helmet, ToughCrates,
-    Bubble, Mentos, Radar, Zapper, HeatShield, IceBox
+    Bubble, Mentos, Radar, Zapper, HeatShield, IceBox, FishingRod
 }
 
 public class PartInfo
@@ -174,6 +174,8 @@ public static class PartCatalog
             prices = new[] { 10000, 20000, 35000 }, research = "heat" },
         new UpgradeInfo { type = UpgradeType.IceBox, name = "Ice Box", sprite = "cooler", description = "Fuel boils away less near the Sun",
             prices = new[] { 8000, 16000, 30000 }, research = "ice" },
+        new UpgradeInfo { type = UpgradeType.FishingRod, name = "Better Fishing Rod", sprite = "rod", description = "Fish bite faster, you have more time, rare fish come more often",
+            prices = new[] { 150, 500, 1500 } },
     };
 
     public const float ThrustPerLevel = 0.15f;

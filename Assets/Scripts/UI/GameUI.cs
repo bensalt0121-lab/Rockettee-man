@@ -1,17 +1,18 @@
 /*********************************************************************************************
  * COMPONENT OF: Game UI (made by the game in the Play scene)
  * REQUIRED DEPENDENCIES: RocketeeGame, UIKit, HudPanel, BuildPanel, FactoryPanel, MapView,
- *                        MusicWidget, Settings, Input System package
+ *                        MusicWidget, TalkPanel, Settings, Input System package
  * DESCRIPTION: Everything on the screen in the Play scene. This script holds the parts that
  *              are always there (money, best height, research, messages, the "Press E"
  *              prompt, key hints, the music box) and the small screens (results, reaching the
  *              Sun, pause with settings and reset, dev tools, dev info). The big screens have
  *              their own scripts: HudPanel (flight), BuildPanel, FactoryPanel, MapView.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.1
+ * VERSION: 2.2
  * VERSION 2.0: Cartoon UI, split into panels, map, music box, research and factory status,
  *              settings and reset in the pause menu, dev info.
  * VERSION 2.1: The guide on the left (tutorial + keys, H), debug mode.
+ * VERSION 2.2: Talk box for the people in the yard.
  *********************************************************************************************/
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +27,7 @@ public class GameUI : MonoBehaviour
     public MusicWidget Music { get; private set; }
     public DebugMode Debugger { get; private set; }
     public GuidePanel Guide { get; private set; }
+    public TalkPanel Talk { get; private set; }
 
     private RocketeeGame game;
     private RectTransform root;
@@ -183,6 +185,7 @@ public class GameUI : MonoBehaviour
         Build.Update();
         Factory.Update();
         Map.Update();
+        Talk.Update();
         Music.Update();
         UpdateDebug();
         Guide.Update(Map.Visible || game.Paused || game.Demo || (Debugger != null && Debugger.Visible));
@@ -224,10 +227,10 @@ public class GameUI : MonoBehaviour
         if (!string.IsNullOrEmpty(save.researching))
         {
             ResearchNode node = Research.Get(save.researching);
-            text += "Research: " + (node != null ? node.name : "?") + " " + Mathf.CeilToInt(save.researchLeft) + " s\n";
+            text += "Research: " + (node != null ? node.name : "?") + " " + Mathf.CeilToInt(save.researchLeft / save.ResearchSpeed) + " s\n";
         }
         if (save.orders.Count > 0)
-            text += "Making: " + save.orders[0].Name + " " + Mathf.CeilToInt(save.orders[0].timeLeft) + " s" + (save.orders.Count > 1 ? " (+" + (save.orders.Count - 1) + ")" : "") + "\n";
+            text += "Making: " + save.orders[0].Name + " " + Mathf.CeilToInt(save.orders[0].timeLeft / save.FactorySpeed) + " s" + (save.orders.Count > 1 ? " (+" + (save.orders.Count - 1) + ")" : "") + "\n";
         if (save.boxes.Count > 0)
             text += "<color=#7dff8a>" + save.boxes.Count + " box" + (save.boxes.Count > 1 ? "es" : "") + " waiting on the conveyor!</color>";
         return text.TrimEnd('\n');
@@ -296,6 +299,7 @@ public class GameUI : MonoBehaviour
 
         Hud = new HudPanel(game, root);
         Guide = new GuidePanel(game, root);
+        Talk = new TalkPanel(game, root);
         Build = new BuildPanel(game, root);
         Factory = new FactoryPanel(game, root);
         Music = new MusicWidget(root);
@@ -494,8 +498,10 @@ public class GameUI : MonoBehaviour
                 button.GetComponent<Image>().color = DevLog.IsOn(group) ? UIKit.Green : UIKit.Grey;
             }, 13);
             button.GetComponent<Image>().color = DevLog.IsOn(group) ? UIKit.Green : UIKit.Grey;
-            float x = 16f + i * 87f;
-            UIKit.Place((RectTransform)button.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(x, 18f), new Vector2(x + 83f, 58f));
+            // All groups fit in one row (436 wide)
+            float width = 436f / DevLog.Groups.Length;
+            float x = 16f + i * width;
+            UIKit.Place((RectTransform)button.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(x, 18f), new Vector2(x + width - 4f, 58f));
         }
         devPanel.SetActive(false);
     }

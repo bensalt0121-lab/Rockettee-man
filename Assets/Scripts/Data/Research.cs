@@ -7,7 +7,8 @@
  *              2,000 m and the Tanks research. Research costs money and takes time (it keeps
  *              going while you fly). Only one research at a time.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 1.0
+ * VERSION: 1.1
+ * VERSION 1.1: Research Labs (faster research), Faster Machines, Autopilot.
  *********************************************************************************************/
 using System.Collections.Generic;
 
@@ -51,6 +52,8 @@ public static class Research
             description = "Wooden crates: cheap armor against hits." },
         new ResearchNode { id = "fins", name = "Fins", cost = 50, seconds = 15, height = 100, requires = new[] { "cola" },
             description = "Fins keep the rocket flying straight." },
+        new ResearchNode { id = "lab1", name = "Research Lab", cost = 350, seconds = 40, height = 300, requires = new[] { "cola" },
+            description = "A lab next to the factory: all research goes 1.5x faster." },
         new ResearchNode { id = "bigcola", name = "2L Bottles", cost = 250, seconds = 40, height = 1000, requires = new[] { "cola" },
             description = "Bigger cola engines with more push and more cola." },
 
@@ -62,6 +65,10 @@ public static class Research
             description = "Cola tanks, and the pipe tool to connect tanks to engines." },
         new ResearchNode { id = "metal", name = "Metal Armor", cost = 500, seconds = 60, height = 2000, requires = new[] { "crates" },
             description = "Metal crates that take 3 hits, and the Tougher Crates upgrade." },
+        new ResearchNode { id = "machines", name = "Faster Machines", cost = 800, seconds = 60, height = 1500, requires = new[] { "lab1" },
+            description = "The factory makes everything 1.6x faster." },
+        new ResearchNode { id = "autopilot", name = "Autopilot", cost = 1500, seconds = 90, height = 2000, requires = new[] { "fins" },
+            description = "Press P in flight: it fires, flies straight and dodges the meteors your radar sees." },
         new ResearchNode { id = "mentos", name = "Mentos", cost = 300, seconds = 40, height = 1200, requires = new[] { "bigcola" },
             description = "Drop a Mentos in your cola for a boost (SHIFT)." },
 
@@ -74,6 +81,8 @@ public static class Research
         new ResearchNode { id = "bigaero", name = "Big Nose & Wing", cost = 1800, seconds = 100, height = 5000, requires = new[] { "nose", "wings" },
             description = "A big nose cone and big wings for wide rockets." },
 
+        new ResearchNode { id = "lab2", name = "Big Lab", cost = 2500, seconds = 120, height = 4000, requires = new[] { "lab1" },
+            description = "A bigger lab: all research goes 2.5x faster." },
         new ResearchNode { id = "bigtanks", name = "Big Tanks", cost = 1200, seconds = 90, height = 3000, requires = new[] { "fuel" },
             description = "Big cola tanks (10 L) and big fuel tanks (16 L)." },
         new ResearchNode { id = "radar", name = "Radar", cost = 2500, seconds = 120, height = 6000, requires = new[] { "oxygen" },
@@ -90,6 +99,8 @@ public static class Research
             description = "A laser that zaps meteors in front of you." },
         new ResearchNode { id = "nitro", name = "Nitro Boost", cost = 7000, seconds = 180, height = 15000, requires = new[] { "giant" },
             description = "Nitro engine, nitrogen tanks and batteries: x1.7 push." },
+        new ResearchNode { id = "lab3", name = "Quantum Lab", cost = 12000, seconds = 200, height = 15000, requires = new[] { "lab2" },
+            description = "The best lab: all research goes 4x faster." },
         new ResearchNode { id = "heat", name = "Heat Shield", cost = 12000, seconds = 240, height = 30000, requires = new[] { "titanium" },
             description = "Protects you from the Sun's heat." },
 
@@ -130,6 +141,11 @@ public static class Research
             names.Add("Pipe tool");
         if (id == "radar")
             names.Add("Radar screen");
+        if (id == "lab1") names.Add("Research 1.5x faster");
+        if (id == "lab2") names.Add("Research 2.5x faster");
+        if (id == "lab3") names.Add("Research 4x faster");
+        if (id == "machines") names.Add("Factory 1.6x faster");
+        if (id == "autopilot") names.Add("Autopilot (P in flight)");
         return string.Join(", ", names);
     }
 }

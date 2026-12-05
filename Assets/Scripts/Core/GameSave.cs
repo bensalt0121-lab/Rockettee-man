@@ -7,8 +7,9 @@
  *              with its pipes, and the starter parts you already picked up.
  *              The Reset button (menu settings or pause menu) deletes it.
  * AUTHOR: Ben Xiao (written with Claude)
- * VERSION: 2.0
+ * VERSION: 2.1
  * VERSION 2.0: New save for the long climb (research, factory orders, pipes, big build area).
+ * VERSION 2.1: Fish log, quests of the yard people, coin records.
  *********************************************************************************************/
 using System.Collections.Generic;
 using UnityEngine;
@@ -58,6 +59,15 @@ public class GameSave
     public int meteorsDodged;
     // How far you are in the tutorial guide
     public int tutorial;
+    // Fishing: fish caught in all, and how many of each kind (the fish log)
+    public int fishCaught;
+    public int[] fishLog = new int[0];
+    // Records for the quests: most coins in one flight, best coin combo
+    public int bestCoins;
+    public int bestCombo;
+    // The yard people: how many quests each one has finished, and who you talked to (bits)
+    public int[] npcQuest = new int[0];
+    public int npcTalked;
 
     public int[] owned = new int[0];
     public int[] upgrades = new int[0];
@@ -122,6 +132,10 @@ public class GameSave
     {
         owned = Resize(owned, PartCatalog.Count);
         upgrades = Resize(upgrades, PartCatalog.Upgrades.Length);
+        npcQuest = Resize(npcQuest, Mathf.Max(8, Quests.People.Length));
+        for (int i = 0; i < npcQuest.Length; i++)
+            npcQuest[i] = Mathf.Max(0, npcQuest[i]);
+        fishLog = Resize(fishLog, Fishing.Kinds.Length);
         for (int i = 0; i < upgrades.Length; i++)
             upgrades[i] = Mathf.Clamp(upgrades[i], 0, PartCatalog.Upgrades[i].prices.Length);
 
@@ -328,6 +342,12 @@ public class GameSave
     public bool HasRadar => IsResearched("radar");
     public float RadarRange => PartCatalog.RadarRange[Mathf.Clamp(Level(UpgradeType.Radar), 0, PartCatalog.RadarRange.Length - 1)];
     public float ZapperWait => PartCatalog.ZapperWait[Mathf.Clamp(Level(UpgradeType.Zapper), 0, PartCatalog.ZapperWait.Length - 1)];
+    // Research Labs make research faster, Faster Machines the factory
+    public float ResearchSpeed => IsResearched("lab3") ? 4f : IsResearched("lab2") ? 2.5f : IsResearched("lab1") ? 1.5f : 1f;
+    public float FactorySpeed => IsResearched("machines") ? 1.6f : 1f;
+    public bool HasAutopilot => IsResearched("autopilot");
+    public int RodLevel => Level(UpgradeType.FishingRod);
+
     public float SeatOxygen => PartCatalog.SeatOxygen + Level(UpgradeType.Helmet) * PartCatalog.OxygenPerHelmet;
 
     public int ExtraHits(PartInfo info)

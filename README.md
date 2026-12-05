@@ -47,8 +47,35 @@ Open **Menu** and press Play (or press Play in the Play scene to skip the menu).
    bottle first, then the tanks piped to them. Fuel engines have no bottle: they need a tank.
 5. **Fly (F at the pad):** hold **Space** to fire, **A/D** to tilt, **SHIFT** for Mentos.
    **M** opens the space map (zoom with the mouse wheel, drag to move).
+   - **Coin combo:** grab coins one after the other (within 2.5 s) for x2, x3 ... up to x5
+     money. Coins come in rows, columns and slanted lines.
+   - **Fizz refills:** glowing green colas a bit off to the side (below space). Steer into one
+     and every engine and tank gets 15% of its fuel back.
+   - **Space gems:** blue gems above 10 km, worth $25+ each, floating between the meteors.
+   - **Autopilot (after its research):** **P** turns it on. It fires for you, keeps the nose up
+     and dodges the meteors it can see (farther with a radar). A/D still work.
 6. **Money:** $0.30 for every meter + coins + a bonus the first time you pass a height.
    Upgrades are expensive: it is a long climb.
+7. **Fishing (far left of the yard):** stand on the dock and press **E**. Wait for the splash
+   and the "!", then press **Space** quickly (too early and the fish swims away). Five kinds of
+   fish, from the Sardine ($2) to the rare Golden Fizzfish ($80). The **Better Fishing Rod**
+   upgrade makes bites faster and rare fish more common. A/D or E stops. Fishing pays less than
+   flying, but it is something to do while the factory and the research are working.
+8. **People and quests:** four people walk around the yard. A "!" over someone means they have
+   a quest or a reward. **E** to talk.
+
+   | Who | Where | Quests |
+   | --- | --- | --- |
+   | Fizzy Fran (scientist) | left of the factory | fly higher: 100 m up to 50,000 m |
+   | Captain Fizz (fisherman) | next to the pond | catch fish, the rare ones, every kind (he keeps your fish log) |
+   | Professor Pop (coin collector) | right of the pad | coins in one flight, combos, flights, zapped meteors |
+   | Mechanic Max (mechanic) | far right | researches and bigger rockets, then rocket tips |
+
+   Goals count everything you already did. After the tutorial the guide shows the quest you
+   are closest to.
+9. **Research Labs:** Research Lab (x1.5), Big Lab (x2.5) and Quantum Lab (x4) make every
+   research faster; **Faster Machines** makes the factory 1.6x faster. Times on the screen are
+   real seconds.
 
 Other keys: **Esc** pause (volume, lights, screen shake, reset all progress, main menu),
 **R** give up a flight.
@@ -166,22 +193,52 @@ Bar; press it again to stop, the video goes to Videos/Captures) or with Unity's 
 | Fix Pixel Art Import | Imports the pictures again with the right settings |
 | Reset Saved Progress | Deletes all progress |
 
+## Project folders
+
+| Folder | What is in it |
+| --- | --- |
+| `Assets/Scenes` | **Menu** (start here), **Play** (the game), **ObstacleDemo** (the class video). `Old/` has my first test scene. |
+| `Assets/Scripts` | All the code, in folders by topic (see below) |
+| `Assets/Resources` | Everything the code loads by name: `Sprites` (pixel art), `UI` (buttons, panels, icons, font), `Audio` (sound effects), `Music` (the 5 songs), `CREDITS.txt`, `characters.txt` |
+| `Assets/Art` | My own art: `Cacti`, `Sand Tiles`, the `Tile Palette` with the tiles I paint the ground with, and `Materials` |
+| `Assets/Settings` | URP 2D render settings, the post-processing volume and the input actions |
+| `Packages`, `ProjectSettings` | Unity packages and project settings |
+
+Unity makes `Library`, `Temp`, `Logs`, `UserSettings`, the `.csproj` / `.sln` files and the
+Unity Version Control (`.plastic`) files by itself; they are ignored by Git.
+
 ## Scripts (`Assets/Scripts`)
 
 | Folder | Scripts |
 | --- | --- |
 | Core | RocketeeGame (the boss), GameSave, Settings, SceneBoot, Sfx (sound mixing), MusicPlayer, SpriteLib, DevLog |
-| Data | World (heights, gravity, air, colors), PartCatalog (parts, upgrades), Research (tech tree) |
+| Data | World (heights, gravity, air, colors), PartCatalog (parts, upgrades), Research (tech tree), Quests (the people and their quests) |
 | Rocket | Rocket (physics, fuel, pipes, oxygen, heat), RocketPart |
 | Flight | FlightDirector (one flight), MeteorField (noise map meteors), Meteor, SkyCoin |
-| World | Scenery (sky, layers, clouds, Mars, Sun, birds), Lighting, YardBuilder, YardGround, Factory, Conveyor, LaunchPad, PartPickup, YardPlayer, Interactable, CameraRig, Effects |
+| World | Scenery (sky, layers, clouds, Mars, Sun, birds), Lighting, YardBuilder, YardGround, Factory, Conveyor, LaunchPad, PartPickup, YardPlayer, Interactable, CameraRig, Effects, FishingPond (+ the fish), YardNpc (the people), FloatText |
 | Build | BuildMode (grid, pipe tool) |
-| UI | GameUI, GuidePanel (tutorial + keys), HudPanel (radar, mini map), BuildPanel, FactoryPanel (shop + tech tree), MapView, MusicWidget, MainMenu, UIKit, UIButtonFx |
+| UI | GameUI, GuidePanel (tutorial + keys), TalkPanel (talking to people), HudPanel (radar, mini map), BuildPanel, FactoryPanel (shop + tech tree), MapView, MusicWidget, MainMenu, UIKit, UIButtonFx |
 | Debug | DebugMode (the F7 inventory + experiment view), ScriptTests (every script), ObjectTests (every part and world object) |
 | Demo | ObstacleDemo (the class video scene: obstacles of different sizes moving in different directions) |
+
+## Working on two computers (Git)
+
+`.gitattributes` makes Git keep every text file with the same (LF) line endings on Windows and
+Mac. Without it, Git on Windows turned Unity's files into Windows line endings, so after every
+play the scenes and .meta files looked "changed" on the other computer and caused merges.
+To keep it calm:
+
+1. **Pull** before you open Unity.
+2. Don't have the project open on both computers at the same time.
+3. When you are done, save (Ctrl+S) and close Unity, then **commit and push everything**,
+   including the `.meta` files.
+
+The decorations and the conveyor belt picture are made again every time you play, so they are
+no longer saved in the Play scene (Build Everything still shows them in the Scene view). Before,
+each Build Everything gave them new IDs and changed thousands of lines in `Play.unity`.
 
 ## Credits
 
 Art and sounds are from free online packs (Kenney and OpenGameArt, CC0) plus pixel art drawn
 for this project; the full list is in `Assets/Resources/CREDITS.txt`.
-My own art: the sand tiles and the cacti.
+My own art: the sand tiles and the cacti (in `Assets/Art`).

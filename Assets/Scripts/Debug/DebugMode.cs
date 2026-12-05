@@ -35,6 +35,7 @@ public class DebugMode : MonoBehaviour
         { "Meteor", "meteor_2" }, { "SkyCoin", "coin" }, { "Lighting", "lamp_post" }, { "Scenery", "mars" }, { "YardBuilder", "factory" },
         { "Factory + Conveyor", "conveyor_slope" }, { "LaunchPad", "launch_pad" }, { "Effects", "star" }, { "CameraRig", "map" },
         { "BuildMode", "wrench" }, { "UIKit", "skin" }, { "GameUI + panels", "map" }, { "GuidePanel", "next" }, { "MainMenu", "star" },
+        { "Autopilot", "radar" }, { "FishingPond", "fish_3" }, { "YardNpc + Quests", "bang" },
     };
 
     private RocketeeGame game;

@@ -174,7 +174,7 @@ public class FactoryPanel
         {
             Order order = save.orders[0];
             float total = order.makeTime > 0f ? order.makeTime : PartCatalog.MakeTime(game.PriceFor(order));
-            makingText.text = "Making: <b>" + order.Name + "</b>\n" + Mathf.CeilToInt(order.timeLeft) + " s left";
+            makingText.text = "Making: <b>" + order.Name + "</b>\n" + Mathf.CeilToInt(order.timeLeft / save.FactorySpeed) + " s left";
             makingBar.fillAmount = Mathf.Clamp01(1f - order.timeLeft / Mathf.Max(0.01f, total));
         }
         else
@@ -194,7 +194,7 @@ public class FactoryPanel
         if (!string.IsNullOrEmpty(save.researching))
         {
             ResearchNode node = Research.Get(save.researching);
-            researchText.text = "<b>" + (node != null ? node.name : "?") + "</b>\n" + Mathf.CeilToInt(save.researchLeft) + " s left (keeps going while you fly)";
+            researchText.text = "<b>" + (node != null ? node.name : "?") + "</b>\n" + Mathf.CeilToInt(save.researchLeft / save.ResearchSpeed) + " s left (keeps going while you fly)";
             researchBar.fillAmount = node != null ? Mathf.Clamp01(1f - save.researchLeft / Mathf.Max(0.01f, node.seconds)) : 0f;
         }
         else
@@ -227,7 +227,7 @@ public class FactoryPanel
             bool full = info.onlyOne && save.Owned(type) + save.Coming(type) > 0;
             int price = game.PriceOf(type);
             string sizeText = info.IsBig ? " (" + info.width + "x" + info.height + ")" : "";
-            AddRow(icon, info.name + sizeText, info.description + "  (" + Mathf.RoundToInt(PartCatalog.MakeTime(price)) + " s to make)", owned,
+            AddRow(icon, info.name + sizeText, info.description + "  (" + Mathf.RoundToInt(PartCatalog.MakeTime(price) / game.Data.FactorySpeed) + " s to make)", owned,
                 full ? "OWNED" : "Order $" + price.ToString("N0"), !full && save.money >= price, () => game.OrderPart(type), false);
         }
     }
@@ -358,14 +358,14 @@ public class FactoryPanel
                 needs += "<color=#ffcc80>Needs " + (before != null ? before.name : need) + "</color>  ";
             }
         }
-        string info = done ? "<color=#9dffb0>DONE</color>" : node.cost > 0 ? "$" + node.cost.ToString("N0") + "  -  " + Mathf.RoundToInt(node.seconds) + " s" : "";
+        string info = done ? "<color=#9dffb0>DONE</color>" : node.cost > 0 ? "$" + node.cost.ToString("N0") + "  -  " + Mathf.RoundToInt(node.seconds / save.ResearchSpeed) + " s" : "";
         Text text = UIKit.Label(rect, "<b>" + node.name + "</b>\n<size=12><color=#c8d0ff>" + Research.Unlocks(node.id) + "</color></size>\n<size=12>" + (needs.Length > 0 && !done ? needs : info) + "</size>",
             15, TextAnchor.UpperLeft, Color.white);
         UIKit.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(10f, 34f), new Vector2(-8f, -6f));
 
         if (done)
             return;
-        string label = running ? "Researching " + Mathf.CeilToInt(save.researchLeft) + " s" : !string.IsNullOrEmpty(save.researching) ? "Busy" : "Research";
+        string label = running ? "Researching " + Mathf.CeilToInt(save.researchLeft / save.ResearchSpeed) + " s" : !string.IsNullOrEmpty(save.researching) ? "Busy" : "Research";
         bool canStart = can && string.IsNullOrEmpty(save.researching) && save.money >= node.cost;
         Button button = UIKit.IconButton(rect, "flask", label, canStart ? UIKit.Purple : UIKit.Grey, () => game.StartResearch(node), 13);
         button.interactable = canStart;
